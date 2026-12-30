@@ -38,4 +38,8 @@ save.deep=save.fire=1;for(const[d,m]of[[1,160],[2,360]]){toHub();save.dial=d;go(
 reset();toHub();for(const p of SPOTS)if(p.k!=='door'){go(p.k);p.use();p.use();run(5);if(mode)closePanel()}ok('every spot works for a new player',hub&&!over);
 go('home');$('act').click();ok('touch button works',mode==='home');closePanel();
 const all=SPOTS.map(p=>p.x);ok('spots do not overlap',all.every((x,i)=>!i||x-all[i-1]>110));
-for(const h of [0,1]){save.boss=h;for(const x of all){H.x=x;cam.x=x;step(1/60);draw();hud()}}ok('surface draws',true)}
+for(const h of [0,1]){save.boss=h;for(const x of all){H.x=x;cam.x=x;step(1/60);draw();hud()}}ok('surface draws',true)
+// all-time numbers
+{closePanel();reset();const z=save.st;for(const k in z)z[k]=0;save.runs=0;toHub();run(123);ok('play time counts on the surface',Math.abs(z.play-2.05)<.02,z.play.toFixed(2));pause();const row=k=>[...document.querySelectorAll('.stats section:first-child div')].find(d=>d.firstChild.textContent===k)?.lastChild.textContent;ok('pause shows play time, runs and deaths',row('Play time')==='2 s'&&row('Runs')==='0'&&row('Deaths')==='0');closePanel();
+go('door');dropIn();run(60);die('x');ok('a death counts',z.deaths===1&&save.runs===1&&z.escapes===0);toHub();save.jobs=[{t:'kill',n:0,pay:50},{t:'haul',n:9e9,pay:1},{t:'haul',n:9e8,pay:1}];go('door');dropIn();run(60);H.bag=[{n:'gold',v:200}];cashIn('lift');ok('an escape is not a death',z.deaths===1&&save.runs===2&&z.escapes===1);ok('gold earned includes jobs',z.earned===250,z.earned);ok('longest run is kept',z.long>=.9&&z.long<3);
+const e=z.earned;save.bank=9000;toHub();go('shop');useSpot();buy('drill');closePanel();ok('spending does not lower gold earned',z.earned===e);ok('times read well',span(59)==='59 s'&&span(3599)==='59 min'&&span(7500)==='2 h 5 min')}}
