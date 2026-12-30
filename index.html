@@ -150,9 +150,9 @@ const bat=(c='#4c5a9c')=>()=>{pa('M-8 -34Q-30 -62 -58 -46Q-46 -40 -48 -26Q-38 -3
 const cage=(o={})=>()=>{bx(-62,-6,124,14,4,lg(0,-6,0,8,'#b58150','#75472a'));bx(-62,-132,8,130,2,'#77828d');bx(54,-132,8,130,2,'#5d6771');pa('M-68 -130L-50 -152H50L68 -130Z',lg(0,-152,0,-130,'#e3553e','#a82f24'));bx(-68,-133,136,8,3,'#ffd07a');for(let i=0;i<5;i++)bx(-54+i*24,-32,4,30,1,'#77828d');bx(-56,-36,112,6,3,'#9aa6b1');bx(-7,-160,14,12,3,'#5d6771');ln('M0 -132V-122','#4a2618',3);bx(-7,-123,14,16,4,'#5b3a26');bx(-5,-120,10,10,2,'#ffe27a')};
 const bell=()=>{bx(-3,-66,7,68,2,'#6b4527');bx(-3,-68,38,7,3,'#8a5a34');pa('M14 -40Q18 -44 18 -54Q18 -62 26 -62Q34 -62 34 -54Q34 -44 38 -40Z',lg(14,0,38,0,'#fff0a0','#c98318'));el(26,-38,4,4,'#6b4527');for(const s of[1,1.5])ln(`M${26-17*s} ${-58}q${-6*s} 9 0 18M${26+17*s} ${-58}q${6*s} 9 0 18`,'#fff3c4',2.5)};
 const cone=(x,y,a,l,w,c)=>{g.save();g.globalCompositeOperation='screen';g.translate(x,y);g.rotate(a);g.fillStyle=rg(0,0,l,c+'.62)',c+'.25)',c+'0)');g.beginPath();g.moveTo(0,-4);g.lineTo(l,-w);g.quadraticCurveTo(l*1.1,0,l,w);g.lineTo(0,4);g.fill();g.restore()};
-// Paste your Firebase web config here to turn on sign-in, online saves and the leaderboard. null = off.
+// Your Firebase web config. Turns on sign-in, online saves and the leaderboard. null = off.
 // These values are meant to be public. What protects the data is firestore.rules.
-const FIREBASE=null;
+const FIREBASE={apiKey:'AIzaSyA7Bpi76lwx1OI65G1TP7vx5sd62-W6m9M',authDomain:'dig-deeper-20a5b.firebaseapp.com',projectId:'dig-deeper-20a5b',storageBucket:'dig-deeper-20a5b.firebasestorage.app',messagingSenderId:'1009103699342',appId:'1:1009103699342:web:a8a076510fe39f4dcc38df'};
 /* ---------- online: nickname sign-in, saves that follow you, and the leaderboard ----------
  Off until src/firebase.js has a config. Nothing is contacted until a player opens the leaderboard or has joined.
  server() returns the few calls the game needs, so tests can swap in a stand-in. */
