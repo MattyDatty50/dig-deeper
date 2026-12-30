@@ -1,0 +1,15 @@
+{const ok=(n,c,x='')=>console.log((c?'PASS ':'FAIL ')+n+' '+x);const run=(n,f)=>{for(let i=0;i<n&&!over;i++){step(1/60);f&&f()}};const zero=()=>{for(const k in SHOP)save.up[k]=0};
+const K='dig-deeper';localStorage.setItem(K,JSON.stringify({bank:777,best:200,runs:4,up:{drill:3,air:2,bag:9},deep:1}));const rd=()=>(()=>{const s={bank:0,best:0,runs:0,up:{}};try{Object.assign(s,JSON.parse(localStorage.getItem('dig-deeper')||'{}'))}catch(e){}const up=s.up||{};s.up={};for(const k in SHOP)s.up[k]=Math.max(0,Math.min(SHOP[k].lv.length-1,up[k]|0));s.bank=Math.max(0,+s.bank||0);return s})();let L=rd();ok('old save loads, new gear starts at 0',L.bank===777&&L.up.drill===3&&L.up.bag===4&&L.up.mole===0&&L.up.boots===0&&!!L.deep);
+localStorage.setItem(K,'{broken');L=rd();ok('broken save loads',L.bank===0&&L.up.mole===0);
+localStorage.setItem(K,JSON.stringify({bank:5,up:{mole:99,suit:-3}}));L=rd();ok('silly levels are clamped',L.up.mole===3&&L.up.suit===0);
+zero();save.runs=5;let cost=0;for(const k in SHOP)if(SHOP[k].sp)cost+=SHOP[k].price.reduce((a,b)=>a+b,0);ok('special gear total',cost>0,cost);
+over=true;save.bank=cost;show('x','','go');$('tab-special').click();ok('tab shows six items',document.querySelectorAll('.item').length===6);
+for(const k in SHOP)if(SHOP[k].sp)for(let i=0;i<5;i++)buy(k);ok('buys everything for the exact total and stops at max',save.bank===0&&Object.keys(SHOP).filter(k=>SHOP[k].sp).every(k=>save.up[k]===3));
+L=rd();ok('purchases are saved',L.up.mole===3&&L.up.turret===3);save.bank=100;save.up.suit=0;buy('suit');ok('refuses when short',save.up.suit===0&&save.bank===100);
+$('tab-basic').click();ok('basics tab still has three',document.querySelectorAll('.item').length===3);
+save.up.suit=3;save.up.tnt=3;start();window.HOLD=true;ok('suit and tnt apply',H.hp===180&&H.tnt===8);
+const fly=l=>{zero();save.up.boots=l;start();window.HOLD=true;mons=[];for(let y=0;y<60;y++)for(let x=26;x<34;x++)T[id(x,y)]=0;for(let x=26;x<34;x++)T[id(x,60)]=1;H.x=HOLE;H.y=60*C;H.boost=1;window.BOT=()=>({x:0,y:0});run(5);const y0=H.y;let top=y0;window.BOT=()=>({x:0,y:-1});run(500,()=>{mons=[];top=Math.min(top,H.y)});return (y0-top)/C};const f0=fly(0),f3=fly(3);ok('boots fly further',f3>f0*1.5,f0.toFixed(1)+' to '+f3.toFixed(1)+' cells');
+zero();save.up.mole=1;let sum=0;for(let q=0;q<6;q++){start();window.HOLD=true;H.x=HOLE;H.y=30*C;for(let y=27;y<30;y++)for(let x=28;x<32;x++)T[id(x,y)]=0;window.BOT=()=>({x:0,y:0});run(1800,()=>{mons=[];H.hp=100;H.air=50});sum+=H.bag.length}ok('mole fetches ore while you stand still',sum/6>=3,(sum/6).toFixed(1)+' in 30s');
+H.bag=[];while(H.bag.length<cap())H.bag.push({n:'gold',v:22});run(900,()=>{mons=[];H.hp=100;H.air=50});ok('mole never overfills the bag',H.bag.length<=cap());
+save.deep=1;const wavesize=l=>{let n=0;for(let q=0;q<6;q++){zero();save.up.bell=l;start(true);window.HOLD=true;window.BOT=()=>({x:0,y:0});ring();const seen=new Set();run(840,()=>{H.hp=100;H.air=50;for(const m of mons)if(m.awake)seen.add(m)});n+=seen.size}return n/6};const b0=wavesize(0),b3=wavesize(3);ok('quiet bell brings fewer',b3<b0*.92,b0.toFixed(1)+' to '+b3.toFixed(1));
+}

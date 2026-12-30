@@ -1,0 +1,9 @@
+{const ok=(n,c)=>console.log((c?'PASS ':'FAIL ')+n);const run=(n,f)=>{for(let i=0;i<n&&!over;i++){step(1/60);f&&f()}};
+save.runs=3;save.deep=0;show('t','','go');ok('deep start hidden before unlock',!$('golow'));start(true);ok('deep start refused before unlock',H.y===0);
+window.HOLD=true;save.up.drill=2;H.x=HOLE;H.y=94*C;for(let y=90;y<94;y++)for(let x=28;x<32;x++)T[id(x,y)]=0;mons=[];window.BOT=()=>({x:0,y:1});run(400,()=>{H.hp=100;H.air=50});ok('sapphire bit gets through the crust',H.y>98*C);ok('unlock saved',JSON.parse(localStorage.getItem('dig-deeper')).deep===1);
+over=true;show('t','','go');ok('deep start shown',!!$('golow'));$('golow').click();ok('starts at 160 m or below',!over&&H.y===101*C&&H.air===H.airMax);
+window.BOT=()=>({x:0,y:0});mons=[];const sx=33,sy=99;for(let x=26;x<36;x++)for(let y=101;y<104;y++)T[id(x,y)]=9;T[id(sx,sy)]=3;T[id(sx,sy+1)]=3;H.x=31*C;const far=addMon('grub',H.x+300,H.y-2,false);window.BOT=()=>({x:1,y:0});run(120,()=>{H.hp=100});ok('singing crystal pays 60 and wakes monsters',H.bag.some(b=>b.n==='singing crystal'&&b.v===60)&&(far.awake||far.dead));
+for(const k of['shard','mimic']){mons=[];H.hp=100;H.hurt=0;const m=addMon(k,H.x-70,H.y-(k==='spit'?30:2),true);window.BOT=()=>({x:0,y:0});let hit=false;run(900,()=>{if(H.hp<100)hit=true;H.hp=Math.max(H.hp,60)});ok(k+' can be killed',m.dead)}
+mons=[];shots=[{x:H.x-60,y:H.y-30,vx:235,vy:0,t:2}];H.hurt=0;H.hp=100;run(40);ok('shard shot hurts',H.hp<100);
+H.y=101*C;window.BOT=()=>({x:0,y:0});ring();run(2400,()=>{H.hp=100;H.air=50;if(lift&&lift.st==='wait')H.x=lift.x,H.y=lift.fy});ok('lift brings you home from the caves',over&&/made it/.test($('card').textContent));
+let bad=0;for(let i=0;i<25;i++){newWorld(i%2>0);let g=0;for(let x=2;x<58;x++)if(T[id(x,96)]!==4&&!(i%2&&x>=28&&x<32))g++;if(g)bad++;if(blocked(H.x,H.y,H.w,H.h))bad++;for(const t of things)if(t.x<2*C||t.x>58*C||isNaN(t.y))bad++;for(const m of mons)if(isNaN(m.x))bad++}ok('25 worlds are sound',!bad)}

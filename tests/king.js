@@ -1,0 +1,18 @@
+{const ok=(n,c,x='')=>console.log((c?'PASS ':'FAIL ')+n+' '+x);const run=(n,f)=>{for(let i=0;i<n&&!over;i++){f&&f();step(1/60)}};const G={drill:3,air:3,bag:3,suit:2};const keep=()=>{H.hp=H.hpMax;H.air=60};
+const enter=()=>{fight(G,true);};
+const fresh=()=>{for(const k in SHOP)save.up[k]=0;Object.assign(save.up,G);save.deep=1;start(true);window.HOLD=true;H.x=24*C;H.y=HALL.y1*C-1;window.BOT=()=>({x:0,y:0})};
+let bad=0;for(let i=0;i<20;i++){newWorld(i%2>0);for(let x=0;x<GW;x++)for(let y=L2;y<GH;y++){const t=T[id(x,y)],inn=x>=HALL.x0&&x<HALL.x1;if(!inn&&t!==BED)bad++;if(inn&&y>=HALL.y1&&t!==BED)bad++;if(inn&&y<L2+2&&t!==SEAL)bad++;if(OR[id(x,y)])bad++}if(king.st!=='sleep'||blocked(king.x,king.y,54,92))bad++}ok('20 worlds have a sound, sealed hall',!bad);
+fresh();H.y=150*C;run(300,keep);ok('he sleeps until you come in',king.st==='sleep'&&king.hp===king.max);
+fresh();run(120,keep);ok('he wakes up',king.awake);ring();ok('no lift while he is awake',!lift);
+const hp0=king.max;king.open=0;king.st='idle';const a0=king.hp;hitMon(king,10);const arm=a0-king.hp;king.open=1;const a1=king.hp;hitMon(king,10);ok('cracked armor takes far more damage',a1-king.hp>arm*5,arm.toFixed(1)+' vs '+(a1-king.hp).toFixed(1));
+king.st='charge';king.s=3;king.face=1;king.open=0;let st=false;run(240,()=>{keep();H.x=20*C;if(king.st==='stun')st=true});ok('charging a wall stuns him',st);
+fresh();run(120,keep);king.st='idle';king.s=9;king.open=0;boom({x:king.x-60,y:king.y-20});ok('TNT cracks him',king.st==='stun'&&king.open>2);
+king.hp=50;H.x=28*C;H.y=(L2-3)*C;for(let y=L2-7;y<L2-2;y++)for(let x=24;x<32;x++)T[id(x,y)]=0;run(400,keep);ok('leaving sends him back to sleep, healed',king.st==='sleep'&&king.hp===king.max);
+fresh();for(let x=26;x<30;x++)for(let y=L2;y<L2+2;y++)T[id(x,y)]=0;let out=0;for(const b of[0,1,2,3]){fresh();save.up.boots=b;const cx=28;for(let x=26;x<30;x++)for(let y=L2-3;y<L2+2;y++)T[id(x,y)]=0;T[id(25,L2-3)]=0;king.dead=true;mons=[];H.y=(HALL.y1-10)*C-1;H.x=28*C;run(20,keep);window.BOT=()=>({x:0,y:-1});let top=1e9;run(200,()=>{keep();top=Math.min(top,H.y)});if(top<L2*C)out|=1<<b}ok('you can fly back out from the middle ledge',out&1,'boots mask '+out);
+save.boss=0;fresh();run(120,keep);const g0=save.bank;killKing(king);step(1/60);ok('kill is saved',save.boss===1&&JSON.parse(localStorage.getItem('dig-deeper')).boss===1);ok('he is gone',!mons.includes(king));
+window.BOT=()=>{const t=things.filter(t=>t.k==='ore'&&t.o.big)[0];return t?{x:Math.sign(t.x-H.x),y:0}:{x:0,y:0}};run(400,keep);ok('heart is worth 4,000 the first time',H.bag.some(b=>b.v===4000));
+window.BOT=()=>lift&&Math.abs(lift.x-H.x)>15?{x:Math.sign(lift.x-H.x),y:0}:{x:0,y:0};ring();ok('bell works after he falls',!!lift);run(2400,keep);ok('lift brings you home from the hall',over&&/beat King Geode/.test($('card').textContent),$('card').querySelector('.big').textContent);
+let miss=0,rub=0;for(let q=0;q<15;q++){fresh();H.x=(HALL.x0+1+q*2.2)*C;run(60,keep);killKing(king);step(1/60);run(60,keep);window.BOT=()=>lift&&Math.abs(lift.x-H.x)>15?{x:Math.sign(lift.x-H.x),y:0}:{x:0,y:0};ring();run(2400,keep);if(!over||H.dead)miss++}ok('lift reaches every spot in the hall',!miss,miss+' missed');
+fresh();run(120,keep);killKing(king);step(1/60);ok('second heart is worth 1,500',things.some(t=>t.o&&t.o.v===1500));
+let stuck=0;run(200,keep);ring();run(800,()=>{keep();for(const m of mons)if(blocked(m.x,m.y,8,10))stuck++});ok('no monsters stuck in the walls',stuck<30,stuck);
+fresh();save.up.drill=1;H.y=(L2)*C-1;for(let y=L2-4;y<L2;y++)for(let x=22;x<27;x++)T[id(x,y)]=0;window.BOT=()=>({x:0,y:1});run(200,keep);ok('weak drill cannot break the roof',!inHall())}

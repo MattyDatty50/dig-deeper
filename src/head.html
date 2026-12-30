@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dig Deeper</title>
+<meta name="claude:search" content="A rough playable version of Dig Deeper, a side-view cave digging game. Drill for ore, watch your air, fill your bag, then ring the bell and fight off monsters until the lift arrives. Spend the gold you bank on better drills, air tanks and bags, plus a pet mole, a quiet bell and turrets. Two layers: Old Roots and Crystal Caves, with a boss, King Geode, at the bottom. Dark caves lit by a headlamp. Keyboard or touch. Mining, extraction, push your luck.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#120a18;color:#fff4de;font:700 16px/1.4 Nunito,"Trebuchet MS",sans-serif;color-scheme:dark;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.chip{background:#2b1b33;border:2px solid #120a18;border-top:4px solid #ffc531;border-radius:14px;box-shadow:0 4px 0 #0005}
+#hud{position:fixed;inset:12px 12px auto;display:grid;grid-template-columns:1fr minmax(0,540px) 1fr;gap:10px;align-items:start;pointer-events:none}
+#hud .chip{padding:6px 14px 8px}
+#hud b{display:block;font-size:23px;line-height:1.15;font-weight:900;color:#ffd76a;font-variant-numeric:tabular-nums}
+#hud small{font-size:14px;color:#d9c5dc}
+#left{justify-self:start}#right{justify-self:end;text-align:right}
+#bars{display:flex;gap:16px}#bars>div{flex:1;min-width:0}
+.row{display:flex;justify-content:space-between;font-size:14px;font-weight:800;white-space:nowrap}
+.bar{height:12px;margin-top:3px;border-radius:6px;background:#0009;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:6px}
+#air i{background:linear-gradient(#b8f4ff,#3fb4e8)}#hp i{background:linear-gradient(#a8ec86,#4faa4e)}#bag i{background:linear-gradient(#ffd98a,#e08a2a)}
+.low .bar i{background:linear-gradient(#ff8a6a,#d6342a)!important}.low .row{color:#ffb09a}
+#msg{position:fixed;left:50%;top:104px;transform:translateX(-50%);max-width:min(460px,92vw);padding:8px 18px;border-radius:14px;border:2px solid #1d0a14;background:#33408c;font-size:17px;font-weight:800;text-align:center;pointer-events:none;transition:opacity .25s;opacity:0}
+#msg.on{opacity:1}#msg.hot{background:#a02d20}
+#boss{position:fixed;left:50%;top:92px;transform:translateX(-50%);width:min(460px,calc(100vw - 16px));padding:5px 14px 9px;pointer-events:none;border-top-color:#ff5fb0}#boss[hidden]{display:none}#boss .row{justify-content:center;font-size:15px;color:#ffc4ec}#boss i{background:linear-gradient(#ff9ad8,#c22a86)}.fight #msg{top:158px}
+#acts{position:fixed;right:16px;bottom:18px;display:flex;gap:14px}
+button{font:inherit;color:#fff;cursor:pointer;touch-action:manipulation}
+#acts button{width:88px;height:88px;border-radius:50%;border:5px solid #ffe2a0;font-size:16px;line-height:1.1;font-weight:900;box-shadow:0 5px 0 #0006;background:#7a3f9c}
+#acts #bell{background:#d9480f}#acts button:active{transform:translateY(3px)}#acts button:disabled{filter:saturate(.25) brightness(.65);cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#acts span{display:block;font-size:13px;opacity:.85}
+#mute{position:fixed;left:14px;bottom:16px;height:44px;padding:0 14px;border-radius:12px;border:2px solid #120a18;background:#2b1b33;font-size:14px;font-weight:800}
+#panel{position:fixed;inset:0;display:grid;place-items:safe center;padding:16px;background:#12081a66;overflow:auto}
+#panel[hidden],#acts[hidden],#hud[hidden]{display:none}
+#card{width:min(480px,100%);padding:24px 28px 26px;text-align:center}
+#card h1{margin:0;font-size:46px;line-height:1.05;font-weight:900}
+#card p{margin:10px 0 0;font-size:17px}
+#card .big{font-size:40px;line-height:1.1;font-weight:900;color:#ffd76a;margin-top:12px}
+#card .how{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:16px 0 0;text-align:left;font-size:16px;line-height:1.35}
+#card .how b{color:#ffd76a;font-weight:900}
+#shop{margin-top:16px;text-align:left}
+.bank{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;font-weight:900}.bank #gold{color:#ffd76a}
+.item{display:grid;grid-template-columns:58px minmax(0,1fr) 104px;gap:12px;align-items:center;margin-top:8px;padding:8px;border-radius:12px;background:#3d2947}
+.item canvas{position:static;width:58px;height:58px;border-radius:10px;background:#1c1124}
+.what b{display:block;font-size:17px;line-height:1.2;font-weight:900}.what span{display:block;font-size:14px;line-height:1.3;color:#e3d2e6}
+.what .pips{display:flex;gap:4px;margin-top:5px}.pips i{width:16px;height:6px;border-radius:3px;background:#1c1124}.pips i.on{background:#ffc531}
+.item button{min-height:54px;border-radius:12px;border:3px solid #ffe2a0;background:#2f7d43;font-size:18px;line-height:1.1;font-weight:900}.item button small{display:block;font-size:13px;font-weight:800}
+.item button:disabled{background:#1c1124;border-color:#5b4566;color:#c9b4d0;cursor:default}
+#go{margin-top:20px;width:100%;min-height:60px;border-radius:14px;border:4px solid #ffe2a0;background:#d9480f;font-size:24px;font-weight:900;box-shadow:0 5px 0 #0006}
+#golow{margin-top:14px;width:100%;min-height:56px;border-radius:14px;border:4px solid #b8f4ff;background:#1f6f94;font-size:19px;line-height:1.15;font-weight:900;box-shadow:0 5px 0 #0006}#golow small{display:block;font-size:14px;font-weight:700}
+.tabs{display:flex;gap:6px}.tabs button{min-height:44px;padding:0 16px;border-radius:12px;border:3px solid #5b4566;background:#1c1124;font-size:16px;font-weight:900;color:#e3d2e6}.tabs button[aria-pressed=true]{background:#ffc531;border-color:#ffe2a0;color:#33210f}
+.bank{align-items:center}
+#gos{display:flex;flex-direction:column;gap:12px;margin-top:18px}#gos button{margin:0}
+@media(min-width:900px){#card.wide{width:min(900px,100%)}.wide .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.wide .item{grid-template-columns:58px minmax(0,1fr);grid-template-rows:1fr auto;margin:0;padding:10px;row-gap:8px}.wide .item canvas{align-self:start}.wide .item .what{align-self:start}.wide .item button{grid-column:1/3;display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px}.wide .item button small{font-size:14px}.wide #gos{flex-direction:row}.wide #gos button{flex:1;min-height:64px}}
+@media(max-width:760px){#hud{grid-template-columns:1fr 1fr;gap:8px;inset:8px 8px auto}#mid{grid-column:1/3;grid-row:2}#right{grid-column:2}#hud .chip{padding:4px 11px 7px}#hud b{font-size:20px}#bars{gap:10px}.row{font-size:13px}#msg{top:138px;font-size:16px}#boss{top:130px}.fight #msg{top:192px}#card{padding:16px 14px 18px}.item{grid-template-columns:50px minmax(0,1fr) 92px;gap:10px}.item canvas{width:50px;height:50px}#card h1{font-size:36px}#card .big{font-size:32px;margin-top:8px}#card p{margin-top:7px}.tabs button{padding:0 11px;font-size:15px}#card .bank #gold{font-size:17px}#card.wide #gos{position:sticky;bottom:-16px;margin:12px -14px -18px;padding:12px 14px 18px;background:#2b1b33;border-radius:0 0 12px 12px;gap:8px}.wide #go{min-height:52px;font-size:21px}.wide #golow{min-height:50px;font-size:17px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Dig Deeper game"></canvas>
+<div id="hud" hidden>
+ <div class="chip" id="left"><b id="depth">0 m</b><small id="place">Surface</small></div>
+ <div class="chip" id="mid"><div id="bars">
+  <div id="air"><div class="row"><span>Air</span><span></span></div><div class="bar"><i></i></div></div>
+  <div id="hp"><div class="row"><span>Health</span><span></span></div><div class="bar"><i></i></div></div>
+  <div id="bag"><div class="row"><span>Bag</span><span></span></div><div class="bar"><i></i></div></div>
+ </div></div>
+ <div class="chip" id="right"><b id="worth">0</b><small>gold, not safe yet</small></div>
+</div>
+<div id="boss" class="chip" hidden><div class="row"><span>King Geode</span></div><div class="bar"><i></i></div></div>
+<div id="msg" role="status"></div>
+<button id="mute" type="button">Sound on</button>
+<div id="acts" hidden><button id="tnt" type="button">TNT<span id="tn">3 left</span></button><button id="bell" type="button">Ring bell</button></div>
+<div id="panel"><div class="chip" id="card"></div></div>
+<script>

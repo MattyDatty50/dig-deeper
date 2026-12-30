@@ -1,0 +1,43 @@
+# Dig Deeper
+
+A side-view cave digging game that runs in the browser. Drill for ore, watch your air, fill your bag, then ring the bell and hold off monsters until the lift arrives. If you don't make it out, you lose the bag.
+
+## Play
+
+Open `index.html` in a browser. There is nothing to install. Your gold and gear are saved in that browser.
+
+| | |
+|---|---|
+| Move and drill | Arrow keys or WASD, or drag anywhere on a touch screen |
+| Fly | Hold up |
+| TNT | Space, or the button |
+| Ring the bell | E, or the button |
+
+## What's in it
+
+- **Old Roots**, 0 to 160 m
+- **Crystal Caves**, 160 to 320 m. You need the Sapphire bit to get in.
+- **King Geode**, the boss under the caves. His armor turns drills away, so make him charge into a wall or crack it with TNT.
+- A shop with drills, air tanks, bags and six kinds of special gear
+
+## Change it
+
+`index.html` is built, so don't edit it directly. Edit the files in `src/`, then run:
+
+```
+python3 build.py
+```
+
+| File | What it holds |
+|---|---|
+| `src/game.js` | The game: world, monsters, boss, shop, drawing, controls |
+| `src/head.html` | Page layout and styles |
+| `src/engine.js`, `src/cave.js` | Character and object art |
+
+## Test it
+
+```
+bash tests/run.sh
+```
+
+This plays the game in headless Chrome and checks the rules. It needs Google Chrome and Python 3.
