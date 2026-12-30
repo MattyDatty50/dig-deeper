@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dig Deeper</title>
-<meta name="claude:search" content="A rough playable version of Dig Deeper, a side-view cave digging game. Drill for ore, watch your air, fill your bag, then ring the bell and fight off monsters until the lift arrives. Spend the gold you bank on better drills, air tanks and bags, plus a pet mole, a quiet bell and turrets. Three layers: Old Roots, Crystal Caves with the boss King Geode, and The Furnace with flowing lava. Dark caves lit by a headlamp. Keyboard or touch. Mining, extraction, push your luck.">
+<meta name="claude:search" content="A rough playable version of Dig Deeper, a side-view cave digging game. Drill for ore, watch your air, fill your bag, then ring the bell and fight off monsters until the lift arrives. Spend the gold you bank on better drills, air tanks and bags, plus a pet mole, a quiet bell and turrets. Three layers: Old Roots, Crystal Caves with the boss King Geode, and The Furnace with flowing lava. Between dives, walk around the surface to shop, take jobs, make wishes and play a bell game. Dark caves lit by a headlamp. Keyboard or touch. Mining, extraction, push your luck.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
 <style>
@@ -31,9 +31,9 @@ button{font:inherit;color:#fff;cursor:pointer;touch-action:manipulation}
 #acts #bell{background:#d9480f}#acts button:active{transform:translateY(3px)}#acts button:disabled{filter:saturate(.25) brightness(.65);cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #acts span{display:block;font-size:13px;opacity:.85}
-#mute{position:fixed;left:14px;bottom:16px;height:44px;padding:0 14px;border-radius:12px;border:2px solid #120a18;background:#2b1b33;font-size:14px;font-weight:800}
+#sys{position:fixed;left:14px;bottom:16px;display:flex;gap:8px}#sys[hidden]{display:none}#sys button{height:44px;padding:0 14px;border-radius:12px;border:2px solid #120a18;background:#2b1b33;font-size:14px;font-weight:800}
 #panel{position:fixed;inset:0;display:grid;place-items:safe center;padding:16px;background:#12081a66;overflow:auto}
-#panel[hidden],#acts[hidden],#hud[hidden]{display:none}
+#act[hidden],#panel[hidden],#acts[hidden],#hud[hidden]{display:none}
 #card{width:min(480px,100%);padding:24px 28px 26px;text-align:center}
 #card h1{margin:0;font-size:46px;line-height:1.05;font-weight:900}
 #card p{margin:10px 0 0;font-size:17px}
@@ -49,12 +49,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .item button{min-height:54px;border-radius:12px;border:3px solid #ffe2a0;background:#2f7d43;font-size:18px;line-height:1.1;font-weight:900}.item button small{display:block;font-size:13px;font-weight:800}
 .item button:disabled{background:#1c1124;border-color:#5b4566;color:#c9b4d0;cursor:default}
 #go{margin-top:20px;width:100%;min-height:60px;border-radius:14px;border:4px solid #ffe2a0;background:#d9480f;font-size:24px;font-weight:900;box-shadow:0 5px 0 #0006}
-#golow{margin-top:14px;width:100%;min-height:56px;border-radius:14px;border:4px solid #b8f4ff;background:#1f6f94;font-size:19px;line-height:1.15;font-weight:900;box-shadow:0 5px 0 #0006}#golow small,#gofire small{display:block;font-size:14px;font-weight:700}#gofire{width:100%;min-height:56px;border-radius:14px;border:4px solid #ffd08a;background:#a3301a;font-size:19px;line-height:1.15;font-weight:900;box-shadow:0 5px 0 #0006}
+kbd{display:inline-block;min-width:22px;padding:1px 6px 2px;border-radius:6px;border:1px solid #0006;border-bottom-width:3px;background:#fff4de;color:#33210f;font:900 13px/1.3 Nunito,sans-serif;text-align:center;vertical-align:1px}
+#sys kbd,#go kbd{margin-left:8px}#go kbd{vertical-align:3px}.tabs kbd{align-self:center}#acts button{position:relative}#acts kbd{position:absolute;left:50%;top:-13px;transform:translateX(-50%);font-size:14px}
+#acts #act{width:auto;min-width:104px;padding:0 18px;border-radius:44px;background:#2f7d43;font-size:19px}.hub #tnt,.hub #bell,.hub #mid,body:not(.hub) #act{display:none!important}.hub #right{grid-column:3}
+#quit{min-height:60px;padding:0 22px;border-radius:14px;border:4px solid #6b5374;background:#1c1124;font-size:18px;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;text-align:left}.stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}.stats section{padding:10px 14px 12px;border-radius:12px;background:#3d2947}.stats h2{margin:0 0 4px;font-size:17px;font-weight:900;color:#ffd76a}.stats dl{margin:0}.stats dl div{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.6}.stats dt{color:#e3d2e6}.stats dd{margin:0;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:16px;font-size:15px}.keys kbd{margin-right:4px}
+.jobs{display:grid;gap:8px;margin-top:16px;text-align:left}.jobs>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:12px;background:#3d2947;font-size:17px;line-height:1.3}.jobs b{color:#ffd76a}.jobs button{grid-column:2;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid #6b5374;background:#1c1124;font-size:15px;font-weight:800}.jobs button:disabled{color:#a892b0;cursor:default}.jobs b{grid-column:1;grid-row:2}.jobs button{grid-row:1/3}
+#card p.job b,#card p b{color:#ffd76a}#card p.note{font-size:15px;color:#d9c5dc}
+.what .use{color:#ffd9a0}.what .use kbd{font-size:12px}.item button kbd{margin-right:7px}
+@media(hover:none){kbd,.keys{display:none!important}}
 .tabs{display:flex;gap:6px}.tabs button{min-height:44px;padding:0 16px;border-radius:12px;border:3px solid #5b4566;background:#1c1124;font-size:16px;font-weight:900;color:#e3d2e6}.tabs button[aria-pressed=true]{background:#ffc531;border-color:#ffe2a0;color:#33210f}
 .bank{align-items:center}
 #gos{display:flex;flex-direction:column;gap:12px;margin-top:18px}#gos button{margin:0}
 @media(min-width:900px){#card.wide{width:min(900px,100%)}.wide .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.wide .item{grid-template-columns:58px minmax(0,1fr);grid-template-rows:1fr auto;margin:0;padding:10px;row-gap:8px}.wide .item canvas{align-self:start}.wide .item .what{align-self:start}.wide .item button{grid-column:1/3;display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px}.wide .item button small{font-size:14px}.wide #gos{flex-direction:row}.wide #gos button{flex:1;min-height:64px}}
-@media(max-width:760px){#hud{grid-template-columns:1fr 1fr;gap:8px;inset:8px 8px auto}#mid{grid-column:1/3;grid-row:2}#right{grid-column:2}#hud .chip{padding:4px 11px 7px}#hud b{font-size:20px}#bars{gap:10px}.row{font-size:13px}#msg{top:138px;font-size:16px}#boss{top:130px}.fight #msg{top:192px}#card{padding:16px 14px 18px}.item{grid-template-columns:50px minmax(0,1fr) 92px;gap:10px}.item canvas{width:50px;height:50px}#card h1{font-size:36px}#card .big{font-size:32px;margin-top:8px}#card p{margin-top:7px}.tabs button{padding:0 11px;font-size:15px}#card .bank #gold{font-size:17px}#card.wide #gos{position:sticky;bottom:-16px;margin:12px -14px -18px;padding:12px 14px 18px;background:#2b1b33;border-radius:0 0 12px 12px;gap:8px}.wide #go{min-height:52px;font-size:21px}.wide #golow,.wide #gofire{min-height:50px;font-size:17px}#gos:has(#gofire){display:grid;grid-template-columns:1fr 1fr}#gos:has(#gofire) #go{grid-column:1/3}}
+@media(max-width:760px){.stats,.stats.two{grid-template-columns:1fr;gap:8px;margin-top:12px}.stats section{padding:8px 12px}.stats dl{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.stats dl div{font-size:14px}.stats dl div dt{white-space:nowrap}.hub #right{grid-column:2}#quit{min-height:50px}#hud{grid-template-columns:1fr 1fr;gap:8px;inset:8px 8px auto}#mid{grid-column:1/3;grid-row:2}#right{grid-column:2}#hud .chip{padding:4px 11px 7px}#hud b{font-size:20px}#bars{gap:10px}.row{font-size:13px}#msg{top:138px;font-size:16px}#boss{top:130px}.fight #msg{top:192px}#card{padding:16px 14px 18px}.item{grid-template-columns:50px minmax(0,1fr) 92px;gap:10px}.item canvas{width:50px;height:50px}#card h1{font-size:36px}#card .big{font-size:32px;margin-top:8px}#card p{margin-top:7px}.tabs button{padding:0 11px;font-size:15px}#card .bank #gold{font-size:17px}#card.wide #gos{position:sticky;bottom:-16px;margin:12px -14px -18px;padding:12px 14px 18px;background:#2b1b33;border-radius:0 0 12px 12px;gap:8px}.wide #go{min-height:52px;font-size:21px}}
 </style>
 </head>
 <body>
@@ -70,7 +79,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </div>
 <div id="boss" class="chip" hidden><div class="row"><span>King Geode</span></div><div class="bar"><i></i></div></div>
 <div id="msg" role="status"></div>
-<button id="mute" type="button">Sound on</button>
-<div id="acts" hidden><button id="tnt" type="button">TNT<span id="tn">3 left</span></button><button id="bell" type="button">Ring bell</button></div>
+<div id="sys" hidden><button id="pause" type="button">Pause<kbd>P</kbd></button><button id="mute" type="button">Sound on<kbd>M</kbd></button></div>
+<div id="acts" hidden><button id="act" type="button" hidden></button><button id="tnt" type="button"><kbd>Space</kbd>TNT<span id="tn">3 left</span></button><button id="bell" type="button">Ring bell</button></div>
 <div id="panel"><div class="chip" id="card"></div></div>
 <script>

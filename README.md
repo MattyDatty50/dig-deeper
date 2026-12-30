@@ -8,13 +8,18 @@ A side-view cave digging game that runs in the browser. Drill for ore, watch you
 
 | | |
 |---|---|
+| Dive | Stand on the trapdoor and press down |
+| Use things on the surface | E, or the button |
 | Move and drill | Arrow keys or WASD, or drag anywhere on a touch screen |
 | Fly | Hold up |
 | TNT | Space, or the button |
 | Ring the bell | E, or the button |
+| Pause and see your stats | P or Esc, or the button |
+| Sound | M |
 
 ## What's in it
 
+- **The surface**, where you walk around between dives: shop, job board, wishing well, bell game, mole burrow, start-depth dial and trophy stand
 - **Old Roots**, 0 to 160 m
 - **Crystal Caves**, 160 to 320 m. You need the Sapphire bit to get in.
 - **King Geode**, the boss under the caves. His armor turns drills away, so make him charge into a wall or crack it with TNT.
