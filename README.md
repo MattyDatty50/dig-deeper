@@ -24,6 +24,7 @@ A side-view cave digging game that runs in the browser. Drill for ore, watch you
 - **Crystal Caves**, 160 to 320 m. You need the Sapphire bit to get in.
 - **King Geode**, the boss under the caves. His armor turns drills away, so make him charge into a wall or crack it with TNT.
 - **The Furnace**, 360 to 520 m. Beat King Geode to open the way down. Lava flows into any tunnel you dig, burns you, and burns most monsters too.
+- **Queen Scoria**, the boss under the Furnace. She is too hot to drill, so burst a water pod over her when she comes up. That turns her to stone for a few seconds.
 - A shop with drills, air tanks, bags and six kinds of special gear
 
 ## Change it

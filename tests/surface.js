@@ -6,7 +6,7 @@ reset();ok('title says Play',$('go').textContent==='Play');$('go').click();ok('P
 // trapdoor
 H.x=HOLE-300;mv={x:0,y:1};run(60);ok('pressing down away from the door does nothing',hub&&H.y===0);
 H.x=HOLE-250;mv={x:1,y:0};run(200);ok('you walk over the closed door',hub&&H.x>HOLE+90&&H.y===0);
-H.x=HOLE-20;mv={x:0,y:1};run(3);ok('pressing down on the door starts the dive',!hub&&!over);let xs=H.x;run(60);ok('you fall into the starting hole',H.y>3*C&&Math.abs(H.x-xs)<40,(H.y/C).toFixed(1));
+H.x=HOLE-20;mv={x:0,y:1};run(3);ok('pressing down on the door starts the dive',!hub&&!over);let xs=H.x;mv={x:0,y:0};run(60);ok('you fall into the starting hole',H.y>3*C&&Math.abs(H.x-xs)<40,(H.y/C).toFixed(1));
 ok('new dive has full air and an empty bag',H.air>H.airMax-2&&H.bag.length===0&&save.runs===3);
 // a dive from the real keyboard
 toHub();window.BOT=null;H.x=HOLE;step(1/60);press('ArrowDown');step(1/60);step(1/60);ok('down arrow works',!hub);keys.d=0;window.BOT=()=>mv;

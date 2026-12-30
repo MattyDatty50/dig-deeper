@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dig Deeper</title>
-<meta name="claude:search" content="A rough playable version of Dig Deeper, a side-view cave digging game. Drill for ore, watch your air, fill your bag, then ring the bell and fight off monsters until the lift arrives. Spend the gold you bank on better drills, air tanks and bags, plus a pet mole, a quiet bell and turrets. Three layers: Old Roots, Crystal Caves with the boss King Geode, and The Furnace with flowing lava. Between dives, walk around the surface to shop, take jobs, make wishes and play a bell game. Dark caves lit by a headlamp. Keyboard or touch. Mining, extraction, push your luck.">
+<meta name="claude:search" content="A rough playable version of Dig Deeper, a side-view cave digging game. Drill for ore, watch your air, fill your bag, then ring the bell and fight off monsters until the lift arrives. Spend the gold you bank on better drills, air tanks and bags, plus a pet mole, a quiet bell and turrets. Three layers: Old Roots, Crystal Caves with the boss King Geode, and The Furnace with flowing lava and its boss Queen Scoria. Between dives, walk around the surface to shop, take jobs, make wishes and play a bell game. Dark caves lit by a headlamp. Keyboard or touch. Mining, extraction, push your luck.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
 <style>
@@ -24,7 +24,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .low .bar i{background:linear-gradient(#ff8a6a,#d6342a)!important}.low .row{color:#ffb09a}
 #msg{position:fixed;left:50%;top:104px;transform:translateX(-50%);max-width:min(460px,92vw);padding:8px 18px;border-radius:14px;border:2px solid #1d0a14;background:#33408c;font-size:17px;font-weight:800;text-align:center;pointer-events:none;transition:opacity .25s;opacity:0}
 #msg.on{opacity:1}#msg.hot{background:#a02d20}
-#boss{position:fixed;left:50%;top:92px;transform:translateX(-50%);width:min(460px,calc(100vw - 16px));padding:5px 14px 9px;pointer-events:none;border-top-color:#ff5fb0}#boss[hidden]{display:none}#boss .row{justify-content:center;font-size:15px;color:#ffc4ec}#boss i{background:linear-gradient(#ff9ad8,#c22a86)}.fight #msg{top:158px}
+#boss{position:fixed;left:50%;top:92px;transform:translateX(-50%);width:min(460px,calc(100vw - 16px));padding:5px 14px 9px;pointer-events:none;border-top-color:#ff5fb0}#boss[hidden]{display:none}#boss .row{justify-content:center;font-size:15px;color:#ffc4ec}#boss i{background:linear-gradient(#ff9ad8,#c22a86)}#boss[data-b=worm]{border-top-color:#ff7a2a}#boss[data-b=worm] .row{color:#ffd0a0}#boss[data-b=worm] i{background:linear-gradient(#ffc04a,#e0451a)}.fight #msg{top:158px}
 #acts{position:fixed;right:16px;bottom:18px;display:flex;gap:14px}
 button{font:inherit;color:#fff;cursor:pointer;touch-action:manipulation}
 #acts button{width:88px;height:88px;border-radius:50%;border:5px solid #ffe2a0;font-size:16px;line-height:1.1;font-weight:900;box-shadow:0 5px 0 #0006;background:#7a3f9c}
