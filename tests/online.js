@@ -1,0 +1,5 @@
+// A stand-in for Firebase: two "devices" share one store, so sign-in and syncing can be checked without a network
+const DB={saves:{},board:{},down:false,puts:0};let uidN=0;function fakeServer(dev){let u=dev.user||null;const up=()=>{if(DB.down)throw Object.assign(new Error('offline'),{code:'unavailable'})},set=x=>{u=dev.user=x};return async()=>{up();return{user:()=>u,guest:async()=>{up();set({id:'guest'+ ++uidN,google:false})},
+ google:async leave=>{up();if(dev.close)throw{code:'auth/popup-closed-by-user'};const own=DB.google;if(own){if(u&&u.id!==own)await leave();set({id:own,google:true})}else{const id=u?u.id:'g'+ ++uidN;DB.google=id;set({id,google:true})}},
+ leave:async()=>set(null),forget:async()=>set(null),load:async id=>{up();return DB.saves[id]?{...DB.saves[id]}:null},put:async(id,s,r)=>{up();DB.puts++;DB.saves[id]=s;DB.board[id]=r},wipe:async id=>{up();delete DB.saves[id];delete DB.board[id]},
+ top:async k=>{up();return Object.entries(DB.board).map(([id,r])=>({id,...r})).sort((a,b)=>b[k]-a[k]).slice(0,25)},above:async(k,v)=>Object.values(DB.board).filter(r=>r[k]>v).length}}}

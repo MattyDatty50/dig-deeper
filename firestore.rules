@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function mine(uid) { return request.auth != null && request.auth.uid == uid; }
+    function goodName(n) { return n is string && n.size() >= 2 && n.size() <= 16; }
+    function count(n, top) { return n is int && n >= 0 && n <= top; }
+
+    // Full saves: only the player who owns one can see or change it
+    match /saves/{uid} {
+      allow get, delete: if mine(uid);
+      allow create, update: if mine(uid)
+        && request.resource.data.keys().hasOnly(['data', 'rev', 'name', 'at'])
+        && request.resource.data.keys().hasAll(['data', 'rev', 'name', 'at'])
+        && request.resource.data.data is string && request.resource.data.data.size() < 20000
+        && request.resource.data.rev is string && request.resource.data.rev.size() < 40
+        && goodName(request.resource.data.name)
+        && request.resource.data.at == request.time;
+    }
+
+    // Leaderboard: anyone can read it, players can only write their own row, and only possible scores
+    match /board/{uid} {
+      allow read: if true;
+      allow delete: if mine(uid);
+      allow create, update: if mine(uid)
+        && request.resource.data.keys().hasOnly(['name', 'deep', 'haul', 'earned', 'wins', 'runs', 'at'])
+        && request.resource.data.keys().hasAll(['name', 'deep', 'haul', 'earned', 'wins', 'runs', 'at'])
+        && goodName(request.resource.data.name)
+        && count(request.resource.data.runs, 1000000)
+        && count(request.resource.data.deep, 545)
+        && count(request.resource.data.haul, 60000)
+        && count(request.resource.data.earned, 100000 * (request.resource.data.runs + 1))
+        && count(request.resource.data.wins, 2 * request.resource.data.runs)
+        && request.resource.data.at == request.time
+        && (resource == null || request.time > resource.data.at + duration.value(4, 's'));
+    }
+  }
+}
