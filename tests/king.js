@@ -1,7 +1,7 @@
 {const ok=(n,c,x='')=>console.log((c?'PASS ':'FAIL ')+n+' '+x);const run=(n,f)=>{for(let i=0;i<n&&!over;i++){f&&f();step(1/60)}};const G={drill:3,air:3,bag:3,suit:2};const keep=()=>{H.hp=H.hpMax;H.air=60};
 const enter=()=>{fight(G,true);};
 const fresh=()=>{for(const k in SHOP)save.up[k]=0;Object.assign(save.up,G);save.deep=1;start(true);window.HOLD=true;H.x=24*C;H.y=HALL.y1*C-1;window.BOT=()=>({x:0,y:0})};
-let bad=0;for(let i=0;i<20;i++){newWorld(i%2>0);for(let x=0;x<GW;x++)for(let y=L2;y<GH;y++){const t=T[id(x,y)],inn=x>=HALL.x0&&x<HALL.x1;if(!inn&&t!==BED)bad++;if(inn&&y>=HALL.y1&&t!==BED)bad++;if(inn&&y<L2+2&&t!==SEAL)bad++;if(OR[id(x,y)])bad++}if(king.st!=='sleep'||blocked(king.x,king.y,54,92))bad++}ok('20 worlds have a sound, sealed hall',!bad);
+let bad=0;for(let i=0;i<20;i++){newWorld(i%2>0);for(let x=0;x<GW;x++)for(let y=L2;y<L3;y++){const t=T[id(x,y)],inn=x>=HALL.x0&&x<HALL.x1;if(y>=HALL.y1&&x>=HALL.mid-2&&x<HALL.mid+2){if(t!==PLUG)bad++;continue}if(!inn&&t!==BED)bad++;if(inn&&y>=HALL.y1&&t!==BED)bad++;if(inn&&y<L2+2&&t!==SEAL)bad++;if(OR[id(x,y)])bad++}if(king.st!=='sleep'||blocked(king.x,king.y,54,92))bad++}ok('20 worlds have a sound, sealed hall',!bad);
 fresh();H.y=150*C;run(300,keep);ok('he sleeps until you come in',king.st==='sleep'&&king.hp===king.max);
 fresh();run(120,keep);ok('he wakes up',king.awake);ring();ok('no lift while he is awake',!lift);
 const hp0=king.max;king.open=0;king.st='idle';const a0=king.hp;hitMon(king,10);const arm=a0-king.hp;king.open=1;const a1=king.hp;hitMon(king,10);ok('cracked armor takes far more damage',a1-king.hp>arm*5,arm.toFixed(1)+' vs '+(a1-king.hp).toFixed(1));

@@ -1,13 +1,13 @@
 /* ---------- world: a grid of small cells you can drill away ---------- */
 const GOLD=['#eda92a','#fff0a0'];
-const C=32,GW=60,L1=96,L2=190,GH=211,CH=12,BED=9,SING=3,GATE=4,SEAL=5,M_PER=160/96;           // cell px, columns, rows, cells per chunk, layer 1 rows, bedrock id, singing crystal id, crust between layers, metres per row
-const ORE=[null,{n:'copper',v:5,c:['#d9743a','#ffc79a']},{n:'iron',v:10,c:['#a9b7c4','#f0f7fb']},{n:'gold',v:22,c:['#eda92a','#fff0a0']},{n:'amethyst',v:45,c:['#9a5ae0','#e8d0ff']},{n:'diamond',v:110,c:['#a9e4f5','#ffffff']}],SINGV={n:'singing crystal',v:60};
+const C=32,GW=60,L1=96,L2=190,L3=216,GH=314,CH=12,BED=9,SING=3,GATE=4,SEAL=5,PLUG=6,M_PER=160/96;           // cell px, columns, rows, cells per chunk, layer 1 rows, bedrock id, singing crystal id, crust between layers, metres per row
+const ORE=[null,{n:'copper',v:5,c:['#d9743a','#ffc79a']},{n:'iron',v:10,c:['#a9b7c4','#f0f7fb']},{n:'gold',v:22,c:['#eda92a','#fff0a0']},{n:'amethyst',v:45,c:['#9a5ae0','#e8d0ff']},{n:'diamond',v:110,c:['#a9e4f5','#ffffff']},{n:'ruby',v:130,c:['#d8324a','#ffb0a8']},{n:'sunstone',v:320,c:['#ff9a1e','#fff6b0']}],SINGV={n:'singing crystal',v:60};
 const GEMS={green:{v:25,l:'110,255,160'},blue:{v:40,l:'80,200,255'},pink:{v:65,l:'255,100,200'}};
 const HOLE=GW/2*C;                                        // x of the starting shaft
-let T,OR,HPc,things,mons,fx,floats,rings,bombs,shots,haz,king,moles,guns,H,lift,time,shake,wave,over=true,chunks={},flow=new Map(),flowT=0;
+let T,OR,HPc,LV,lavaT=0,things,mons,fx,floats,rings,bombs,shots,haz,king,moles,guns,H,lift,time,shake,wave,over=true,chunks={},flow=new Map(),flowT=0;
 const R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ri=(a,b)=>a+Math.floor(R()*(b-a+1));
 const id=(x,y)=>y*GW+x,solid=(x,y)=>y<0?false:x<0||x>=GW||y>=GH?true:T[id(x,y)]>0;
-const deep=()=>cl(H.y/C/L1,0,1),deep2=()=>cl(H.y/C/L1-1,0,1),inCaves=()=>H.y>L1*C;
+const deep=()=>cl(H.y/C/L1,0,1),deep2=()=>cl(H.y/C/L1-1,0,1),inCaves=()=>H.y>L1*C,inFire=()=>H.y>(L3-1)*C,deep3=()=>cl((H.y/C-L3)/96,0,1),layer=y=>y>=L3-1?2:y>=L1?1:0;
 /* shop: level 0 is what you start with; price[i] buys level i+1 */
 const SHOP={
  drill:{n:'Drill',lv:[1,1.25,1.55,1.9,2.4],hit:[1,1.2,1.4,1.7,2],price:[350,900,2000,4000],names:['Steel bit','Gold bit','Sapphire bit','Ruby bit','Core breaker'],say:i=>i===2?'Digs 55% faster. Opens Crystal Caves':`Digs ${Math.round((SHOP.drill.lv[i]-1)*100)}% faster, hits harder`},
@@ -20,17 +20,44 @@ const SHOP={
  suit:{sp:1,n:'Suit',lv:[100,125,150,180],price:[900,2200,4500],names:['','Padded suit','Plated suit','Titan suit'],say:i=>`${SHOP.suit.lv[i]} health`},
  tnt:{sp:1,n:'TNT',lv:[3,4,6,8],price:[500,1400,3000],names:['','Spare stick','TNT crate','Demolition kit'],say:i=>`${SHOP.tnt.lv[i]} sticks every dive`},
  boots:{sp:1,n:'Rocket boots',lv:[1,1.3,1.65,2],price:[700,1800,3600],names:['','Rocket boots','Better rockets','Sky boots'],say:i=>`Fly ${i===3?'twice as long':Math.round((SHOP.boots.lv[i]-1)*100)+'% longer'}`}};
-const save=(()=>{const s={bank:0,best:0,runs:0,up:{}};try{Object.assign(s,JSON.parse(localStorage.getItem('dig-deeper')||'{}'))}catch(e){}const up=s.up||{};s.up={};for(const k in SHOP)s.up[k]=Math.max(0,Math.min(SHOP[k].lv.length-1,up[k]|0));s.bank=Math.max(0,+s.bank||0);s.boss=Math.max(0,s.boss|0);return s})();
+const save=(()=>{const s={bank:0,best:0,runs:0,up:{}};try{Object.assign(s,JSON.parse(localStorage.getItem('dig-deeper')||'{}'))}catch(e){}const up=s.up||{};s.up={};for(const k in SHOP)s.up[k]=Math.max(0,Math.min(SHOP[k].lv.length-1,up[k]|0));s.bank=Math.max(0,+s.bank||0);s.boss=Math.max(0,s.boss|0);s.fire=s.fire?1:0;return s})();
 const gear=(k,f='lv')=>SHOP[k][f][save.up[k]];
 const store=()=>{try{localStorage.setItem('dig-deeper',JSON.stringify(save))}catch(e){}};
 
 // King Geode's hall: solid walls, a pink crust for a roof, three ledges to stand on
-const HALL={x0:13,x1:47,y0:L2+2,y1:L2+17,mid:30},inHall=()=>H.y>(L2+1.6)*C;
+const HALL={x0:13,x1:47,y0:L2+2,y1:L2+17,mid:30},inHall=()=>H.y>(L2+1.6)*C&&H.y<=(L2+17)*C+8;
 function hall(){const F=HALL;for(let x=F.x0;x<F.x1;x++){T[id(x,L2)]=T[id(x,L2+1)]=SEAL;for(let y=F.y0;y<F.y1;y++)T[id(x,y)]=0}
  for(const[a,b,y]of[[F.x0,F.x0+6,F.y1-6],[F.x1-6,F.x1,F.y1-6],[F.mid-3,F.mid+3,F.y1-10]])for(let x=a;x<b;x++)T[id(x,y)]=SEAL;
- for(const x of[F.x0+2,F.x1-2])things.push({k:'air',heal:40,x:x*C,y:(F.y1-6)*C,vy:0});things.push({k:'air',heal:40,x:F.mid*C,y:(F.y1-10)*C,vy:0})}
+ for(const x of[F.x0+2,F.x1-2])things.push({k:'air',heal:40,x:x*C,y:(F.y1-6)*C,vy:0});things.push({k:'air',heal:40,x:F.mid*C,y:(F.y1-10)*C,vy:0});
+ for(let y=F.y1;y<L3;y++)for(let x=F.mid-2;x<F.mid+2;x++)T[id(x,y)]=PLUG}
+/* ---------- The Furnace: lava pools, sealed lava pockets and the richest ore ----------
+ LV holds how full of lava each open cell is, 0 to 8. */
+function furnace(){const lo=L3+2,hi=GH-3,rooms=[{x:GW/2-9,y:L3-2,w:18,h:11}];
+ const set=(x,y,k)=>{if(x>1&&x<GW-2&&y>L3&&y<hi)OR[id(x,y)]=k};
+ for(let i=0;i<150;i++){let y=ri(lo+2,hi-2),x=ri(3,GW-4);const d=(y-L3)/96,q=R(),k=q<.2-d*.1?4:q<.48-d*.1?5:q<.92-d*.16?6:7;for(let n=k===7?ri(2,4):ri(4,7);n--;){set(x,y,k);R()<.5?x+=R()<.5?1:-1:y+=R()<.5?1:-1}}
+ for(let i=0;i<46;i++){const x=ri(3,GW-6),y=ri(lo+3,hi-3);for(let a=0;a<ri(2,4);a++)for(let b=0;b<2;b++)if(!OR[id(x+a,y+b)])T[id(x+a,y+b)]=2}
+ const free=(x,y,w,h,m)=>!rooms.some(r=>x<r.x+r.w+m&&r.x<x+w+m&&y<r.y+r.h+m&&r.y<y+h+m),open=(x,y,l=0)=>{const i=id(x,y);T[i]=0;OR[i]=0;LV[i]=l};
+ for(let i=0,n=0;i<500&&n<15;i++){const w=ri(13,20),h=ri(6,8),x=ri(3,GW-w-3),y=ri(lo+4,hi-h-4);if(!free(x,y,w,h+3,3))continue;n++;rooms.push({x,y,w,h:h+3});
+  for(let b=0;b<h;b++)for(let a=0;a<w;a++){const e=Math.min(a,w-1-a)+b*1.1;if(e>=1.6-R()*.6||b===h-1)open(x+a,y+b)}
+  // a pool sunk into the floor, with solid ground on both sides
+  const pw=ri(5,Math.min(9,w-7)),px=x+ri(3,w-pw-3),fy=(y+h)*C;for(let a=0;a<pw;a++)for(let b=0;b<2;b++)if(!(b&&(a===0||a===pw-1)))open(px+a,y+h+b,8);
+  for(let a=-1;a<=w;a++)for(let b=0;b<3;b++){const i=id(x+a,y+h+b);if(T[i]===2)T[i]=1}
+  const dry=[];for(let a=1;a<w-1;a++)if(x+a<px-1||x+a>px+pw)dry.push((x+a+.5)*C);dry.sort(()=>R()-.5);const put=()=>dry.pop()??(x+1.5)*C,d=(y-L3)/96;
+  for(let k=ri(2,3);k--;){const c=R()<.25?'green':R()<.55?'blue':'pink';things.push({k:'gem',c,v:Math.round(GEMS[c].v*4.4/5)*5,x:put(),y:fy,vy:0,s:.95+R()*.2})}
+  if(R()<.75)things.push({k:'air',x:put(),y:fy,vy:0});
+  if(R()<.7)addMon('fin',(px+pw/2)*C,fy+C,false);for(let k=ri(1,2);k--;)addMon('cinder',put(),fy-1,false);if(R()<.35+d*.35)addMon('smelt',put(),fy-1,false)}
+ for(let i=0,n=0;i<500&&n<30;i++){const w=ri(3,8),h=ri(2,4),tilt=R()*1.4-.7,x=ri(3,GW-w-4),y=ri(lo+4,hi-h-2);if(!free(x,y,w,h,2))continue;n++;rooms.push({x,y,w,h});for(let b=0;b<h;b++)for(let a=0;a<w;a++){const u=(a+.5)/w*2-1,q=(b+.5)/h*2-1+u*tilt;if(u*u+q*q<1.05+R()*.35)open(x+a,y+b,8)}}}
+// lava falls, spreads sideways, and thin puddles cool away
+let lavaDir=1;
+function flowLava(){lavaDir=-lavaDir;const y0=L3-1;for(let y=GH-3;y>=y0;y--)for(let q=0;q<GW;q++){const x=lavaDir>0?q:GW-1-q,i=id(x,y);let v=LV[i];if(!v)continue;if(T[i]){LV[i]=0;continue}
+  const b=i+GW;if(!T[b]&&LV[b]<8){const m=Math.min(v,8-LV[b]);LV[b]+=m;v-=m;LV[i]=v;if(!v)continue;if(LV[b]<8)continue}
+  for(const d of[lavaDir,-lavaDir]){const n=i+d;if(!T[n]&&LV[n]<v-1){const m=Math.max(1,(v-LV[n])>>1);LV[n]+=m;v-=m;LV[i]=v}}
+  if(v===1&&R()<.06)LV[i]=0}}
+const lavaAt=(x,y)=>{const a=Math.floor(x/C),b=Math.floor(y/C);if(b<0||b>=GH||a<0||a>=GW)return false;const v=LV[id(a,b)];return v>0&&y>(b+1)*C-v/8*C-2};
+const steam=(x,y,n=3)=>{for(let i=0;i<n;i++)fx.push({x:x+(R()-.5)*22,y,vx:(R()-.5)*40,vy:-50-R()*80,l:.5+R()*.5,r:4+R()*6,c:'#d9c8c0',g:-60})};
+let hissT=0;function coolLava(x,y0,y1){for(let y=Math.max(L3,y0);y<=Math.min(GH-3,y1);y++)for(let a=-4;a<4;a++){const i=id(x+a,y);if(LV[i]){LV[i]=0;if(R()<.4)steam((x+a+.5)*C,(y+.5)*C);if(time-hissT>.4){hissT=time;beep(1900,.3,'sawtooth',.03,-900)}}}}
 function newWorld(low){
- T=new Uint8Array(GW*GH).fill(1);OR=new Uint8Array(GW*GH);HPc=new Float32Array(GW*GH);things=[];mons=[];fx=[];floats=[];rings=[];bombs=[];shots=[];haz=[];king=null;moles=[];guns=[];chunks={};lift=null;time=0;shake=0;wave=0;
+ T=new Uint8Array(GW*GH).fill(1);OR=new Uint8Array(GW*GH);HPc=new Float32Array(GW*GH);LV=new Uint8Array(GW*GH);things=[];mons=[];fx=[];floats=[];rings=[];bombs=[];shots=[];haz=[];king=null;moles=[];guns=[];chunks={};lift=null;time=0;shake=0;wave=0;
  const vein=(k,x,y,n)=>{for(let i=0;i<n;i++){if(x>1&&x<GW-2&&y>2&&y<L2-1)OR[id(x,y)]=k;R()<.5?x+=R()<.5?1:-1:y+=R()<.5?1:-1}};
  for(let i=0;i<95;i++){const y=ri(5,L1-4),d=y/L1,r=R(),k=r<.62-d*.75?1:r<.95-d*.62?2:3;vein(k,ri(3,GW-4),y,ri(4,8))}
  for(let i=0;i<85;i++){const y=ri(L1+4,L2-3),d=y/L1-1,q=R(),k=q<.42-d*.2?3:q<.9-d*.12?4:5;vein(k,ri(3,GW-4),y,k===5?ri(2,4):ri(4,8))}
@@ -51,11 +78,13 @@ function newWorld(low){
  cave(false,19);cave(true,17);
  for(let y=L1;y<L1+2;y++)for(let x=2;x<GW-2;x++){T[id(x,y)]=GATE;OR[id(x,y)]=0}
  for(let y=0;y<GH;y++)for(const x of[0,1,GW-2,GW-1])T[id(x,y)]=BED;
- for(let y=L2;y<GH;y++)for(let x=0;x<GW;x++){T[id(x,y)]=BED;OR[id(x,y)]=0}
- hall();
+ for(let y=L2;y<L3;y++)for(let x=0;x<GW;x++){T[id(x,y)]=BED;OR[id(x,y)]=0}
+ for(let y=GH-2;y<GH;y++)for(let x=0;x<GW;x++)T[id(x,y)]=BED;
+ hall();furnace();
  for(let y=0;y<5;y++)for(let x=GW/2-2;x<GW/2+2;x++){T[id(x,y)]=0;OR[id(x,y)]=0}
  H={x:HOLE-120,y:0,vx:0,vy:0,w:19,h:54,face:1,ax:1,ay:0,hp:gear('suit'),hpMax:gear('suit'),air:gear('air'),airMax:gear('air'),boost:1,bag:[],tnt:gear('tnt'),hurt:0,ground:true,walk:0,drill:0,hit:0,choke:0,max:0};
- if(low){for(let y=0;y<L1+5;y++)for(let x=GW/2-2;x<GW/2+2;x++){T[id(x,y)]=0;OR[id(x,y)]=0}for(let y=L1+2;y<L1+5;y++)for(let x=GW/2-5;x<GW/2+5;x++){T[id(x,y)]=0;OR[id(x,y)]=0}H.x=HOLE;H.y=H.max=(L1+5)*C;H.low=true}
+ if(low===true||low===1){for(let y=0;y<L1+5;y++)for(let x=GW/2-2;x<GW/2+2;x++){T[id(x,y)]=0;OR[id(x,y)]=0}for(let y=L1+2;y<L1+5;y++)for(let x=GW/2-5;x<GW/2+5;x++){T[id(x,y)]=0;OR[id(x,y)]=0}H.x=HOLE;H.y=H.max=(L1+5)*C;H.low=true}
+ if(low===2){for(let y=L3+1;y<L3+7;y++)for(let x=GW/2-6;x<GW/2+6;x++){T[id(x,y)]=0;OR[id(x,y)]=0}H.x=HOLE;H.y=H.max=(L3+7)*C;H.low=H.snore=H.fire=true}
  king=addMon('boss',HALL.mid*C,HALL.y1*C-1,false);
  for(let i=0;i<gear('mole');i++)moles.push({x:H.x-40-i*26,y:H.y,st:'home',t:i*.6,i,face:1})
 }
@@ -63,21 +92,21 @@ const cap=()=>gear('bag'),load=()=>H.bag.length/cap(),worth=()=>H.bag.reduce((a,
 function take(it,x,y){
  if(H.bag.length>=cap()){const i=H.bag.reduce((m,b,k)=>b.v<H.bag[m].v?k:m,0);if(H.bag[i].v>=it.v){if(time-(take.t||-9)>2){take.t=time;say('Bag is full. Ring the bell!');float('bag full',x,y,'#ffb09a')}return false}H.bag.splice(i,1)}
  H.bag.push(it);float('+'+it.v,x,y,'#ffe07a');beep(Math.min(1600,520+it.v*7),.07,'triangle',.12);return true}
-function dig(x,y,by){const i=id(x,y),t=T[i];if(!t||t===BED||y<0||((t===GATE||t===SEAL)&&by!=='me'&&by!=='lift'))return;T[i]=0;touch(x,y);const px=(x+.5)*C,py=(y+.5)*C;debris(px,py,by==='lift'?2:4,y);
+function dig(x,y,by){const i=id(x,y),t=T[i];if(!t||(t===BED&&!(by==='lift'&&y>=HALL.y1-1&&y<L3))||y<0||((t===GATE||t===SEAL||t===PLUG)&&by!=='me'&&by!=='lift'))return;T[i]=0;touch(x,y);const px=(x+.5)*C,py=(y+.5)*C;debris(px,py,by==='lift'?2:4,y);
  if(t===SING&&(by==='me'||by==='tnt')){if(by==='me')take(SINGV,px,py-10);else things.push({k:'ore',o:{...SINGV,c:['#e06ac8','#ffd9f2']},x:px,y:py,vy:-60,s:1});sing(px,py)}
  if(OR[i]){const o=ORE[OR[i]];OR[i]=0;if(by==='me')take({n:o.n,v:o.v},px,py-10);else if(by==='tnt')things.push({k:'ore',o:o,x:px,y:py,vy:-60,s:1})}}
 const touch=(x,y)=>{for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const c=chunks[Math.floor((x+a)/CH)+','+Math.floor((y+b)/CH)];if(c)c.dirty=true}};
 let singT=-9;function sing(x,y){if(time-singT<.5)return;singT=time;rings.push({x,y,t:.2,pink:1});wakeUp(480);beep(1046,.7,'sine',.12);beep(1568,.5,'sine',.08);if(!save.sung){save.sung=1;store();say('That crystal rang! Monsters heard it.',true,4)}}
-const hard=(x,y)=>{const i=id(x,y);return T[i]===BED?1e9:T[i]===2?.95:T[i]===GATE||T[i]===SEAL?.7:.13+Math.min(1,y/L1)*.3+Math.max(0,y/L1-1)*.15+(OR[i]?.1:0)};
+const hard=(x,y)=>{const i=id(x,y);return T[i]===BED?1e9:T[i]===2?.95:T[i]===GATE||T[i]===SEAL||T[i]===PLUG?.7:.13+Math.min(1,y/L1)*.3+cl(y/L1-1,0,1.7)*.15+(OR[i]?.1:0)};
 
 /* ---------- monsters ---------- */
-function addMon(k,x,y,awake){const low=y>L1*C,d=low?y/C/L1-1:y/C/L1,big=k==='grub'&&R()<d*.35+(awake?greed()*.35:0);mons.push({k,x,y,vx:0,vy:0,awake,big,low,hp:k==='bat'?3:k==='shard'?12+d*7:k==='spit'?5+d*4:k==='mimic'?8+d*5:(big?12:4+d*4)+(low?2:0),max:0,face:R()<.5?1:-1,cd:0,cd2:1+R(),wind:0,dash:0,stun:0,chew:0,hurt:0,c:low?3:ri(0,2),t:R()*9});const m=mons[mons.length-1];if(k==='boss')Object.assign(m,{big:false,hp:250,st:'sleep',c1:0,n:0,open:0,face:-1});m.max=m.hp;return m}
+function addMon(k,x,y,awake){const low=y>L1*C,fire=y>(L3-1)*C,d=fire?1+cl((y/C-L3)/96,0,1)*.5:low?Math.min(1,y/C/L1-1):y/C/L1,big=k==='grub'&&R()<d*.35+(awake?greed()*.35:0);mons.push({k,x,y,vx:0,vy:0,awake,big,low,hp:k==='bat'?3:k==='shard'?12+d*7:k==='cinder'?5:k==='fin'?16+d*4:k==='smelt'?26+d*10:k==='spit'?5+d*4:k==='mimic'?8+d*5:(big?12:4+d*4)+(low?2:0),max:0,face:R()<.5?1:-1,cd:0,cd2:1+R(),wind:0,dash:0,stun:0,chew:0,hurt:0,fire,c:fire?4:low?3:ri(0,2),t:R()*9});const m=mons[mons.length-1];if(k==='boss')Object.assign(m,{big:false,hp:250,st:'sleep',c1:0,n:0,open:0,face:-1});m.max=m.hp;return m}
 const mid=m=>m.y-(m.k==='boss'?48:14),girth=m=>m.k==='boss'?52:0;
 // a richer bag draws a bigger crowd to the bell
 // the king's heart doesn't count: monsters won't come near it
 const lure=()=>H.bag.reduce((a,b)=>a+(b.n==="king's heart"?0:b.v),0);
-const rich=()=>cl((lure()-3400)/1800,0,1);
-const greed=()=>{const k=inCaves()?2.4:1;return cl((lure()-600*k)/(1400*k),0,1.35)+rich()*.5};
+const rich=()=>inFire()?cl((lure()-6500)/3500,0,1):cl((lure()-3400)/1800,0,1);
+const greed=()=>{const k=inFire()?3.6:inCaves()?2.4:1;return cl((lure()-600*k)/(1400*k),0,1.35)+rich()*.5};
 function wakeUp(r){for(const m of mons)if(m.k!=='boss'&&Math.hypot(m.x-H.x,m.y-H.y)<r)m.awake=true}
 function blocked(x,y,w,h){for(let b=Math.floor((y-h)/C);b<=Math.floor((y-.01)/C);b++)for(let a=Math.floor((x-w)/C);a<=Math.floor((x+w-.01)/C);a++)if(solid(a,b))return true;return false}
 function move(o,dt,w,h){let hx=0,hy=0;const st=Math.max(1,Math.ceil(Math.max(Math.abs(o.vx),Math.abs(o.vy))*dt/8));
@@ -86,11 +115,17 @@ function move(o,dt,w,h){let hx=0,hy=0;const st=Math.max(1,Math.ceil(Math.max(Mat
  return{hx,hy}}
 function flowField(){flow.clear();const s=[Math.floor(H.x/C),Math.floor((H.y-26)/C)],q=[[...s,0]];flow.set(id(...s),0);for(let i=0;i<q.length&&i<1500;i++){const[x,y,d]=q[i];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(Y<0||solid(X,Y)||flow.has(id(X,Y)))continue;flow.set(id(X,Y),d+1);q.push([X,Y,d+1])}}}
 function spawnWave(){
- const d=deep(),low=inCaves();if(mons.filter(m=>m.awake).length>=(low?8+deep2()*4+greed()*5:6+d*8+greed()*9)*gear('bell'))return;
- if(R()<.2+d*.3){const o=[...flow].filter(([,n])=>n>9&&n<16);if(o.length){const i=o[ri(0,o.length-1)][0];addMon(low&&R()<.55?'spit':'bat',(i%GW+.5)*C,(Math.floor(i/GW)+.5)*C,true);return}}
+ const d=deep(),low=inCaves();if(mons.filter(m=>m.awake).length>=(inFire()?13+deep3()*3+greed()*5:low?8+deep2()*4+greed()*5:6+d*8+greed()*9)*gear('bell'))return;
+ if(R()<(inFire()?.2:.2+d*.3)){const o=[...flow].filter(([,n])=>n>9&&n<16);if(o.length){const i=o[ri(0,o.length-1)][0];addMon(!inFire()&&low&&R()<.55?'spit':'bat',(i%GW+.5)*C,(Math.floor(i/GW)+.5)*C,true);return}}
  for(let k=0;k<20;k++){const a=R()<.5?-1:1,x=H.x+a*(270+R()*150),y=H.y-R()*90+20,cx=Math.floor(x/C),cy=Math.floor(y/C);if(cx<3||cx>GW-4||cy<3||cy>GH-3)continue;
-  for(let q=0;q<2;q++)for(let p=0;p<2;p++)dig(cx+p,cy-q,'mon');if(blocked((cx+1)*C,(cy+1)*C-1,13,24))continue;const f=rich();addMon(low&&R()<.32+f*.25?'shard':'grub',(cx+1)*C,(cy+1)*C-1,true);if(f>0){const m=mons[mons.length-1];m.hp*=1+f*.6;if(m.max)m.max=m.hp;m.tough=f}return}}
-function hitMon(m,n){if(m.k==='boss')return hitKing(m,n);m.hp-=n;m.hurt=.12;m.awake=true;if(m.hp<=0&&!m.dead){m.dead=true;for(let i=0;i<9;i++)fx.push({x:m.x,y:m.y-14,vx:(R()-.5)*260,vy:-R()*240,l:.5+R()*.3,r:3+R()*4,c:(m.k==='mimic'?G.pink:m.k==='spit'||m.k==='shard'?G.blue:MC[m.c])[i%3],g:600});beep(170,.14,'square',.09,-90);if(m.k==='mimic')for(let i=0;i<2;i++)things.push({k:'ore',o:{n:'pink gem',v:130,c:['#f06ab8','#ffd9f2']},x:m.x+i*16-8,y:m.y-14,vy:-160,s:1});if(R()<.4)things.push({k:'puff',x:m.x,y:m.y-10,vy:-40})}}
+  for(let q=0;q<2;q++)for(let p=0;p<2;p++)dig(cx+p,cy-q,'mon');if(blocked((cx+1)*C,(cy+1)*C-1,13,24))continue;const f=rich();addMon(inFire()?(R()<.36?'cinder':R()<.42+f*.25?'smelt':'grub'):low&&R()<.32+f*.25?'shard':'grub',(cx+1)*C,(cy+1)*C-1,true);if(f>0){const m=mons[mons.length-1];m.hp*=1+f*.6;if(m.max)m.max=m.hp;m.tough=f}return}}
+/* cinders blow up: killing one lights its fuse, so step back */
+function light(m,t){if(m.fuse>0)return;m.fuse=t;m.awake=true;beep(700,.35,'square',.07,500)}
+function pop(m){if(m.dead)return;m.dead=true;shake=Math.max(shake,.3);rings.push({x:m.x,y:m.y-12,t:.6,boom:1});beep(75,.35,'sawtooth',.2,-35);const cx=m.x/C,cy=(m.y-12)/C;for(let y=Math.floor(cy-2);y<=cy+2;y++)for(let x=Math.floor(cx-2);x<=cx+2;x++)if(y>L3&&x>1&&x<GW-2&&y<GH-2&&Math.hypot(x+.5-cx,y+.5-cy)<1.75)dig(x,y,'tnt');
+ for(const o of mons)if(o!==m&&!o.dead&&Math.hypot(o.x-m.x,o.y-m.y)<80)o.k==='cinder'?light(o,.15+R()*.2):hitMon(o,9);
+ if(!over&&!(lift&&lift.st==='up')&&Math.hypot(H.x-m.x,H.y-26-(m.y-12))<72&&H.hurt<=0)hurtHero(23,Math.sign(H.x-m.x)||1);
+ for(let i=0;i<22;i++){const a=R()*6.3,v=60+R()*260;fx.push({x:m.x,y:m.y-12,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.3+R()*.35,r:3+R()*6,c:['#fff3b0','#ffb53c','#ff5a2a'][i%3],g:200})}}
+function hitMon(m,n){if(m.k==='boss')return hitKing(m,n);if(m.k==='cinder'){m.hp-=n;m.hurt=.12;m.awake=true;if(m.hp<=0&&!(m.fuse>0)){light(m,.55);m.vx=(Math.sign(m.x-H.x)||1)*300;m.vy=-170}return}m.hp-=n;m.hurt=.12;m.awake=true;if(m.dead)return;if(m.hp<=0){m.dead=true;for(let i=0;i<9;i++)fx.push({x:m.x,y:m.y-14,vx:(R()-.5)*260,vy:-R()*240,l:.5+R()*.3,r:3+R()*4,c:(m.k==='mimic'?G.pink:m.k==='spit'||m.k==='shard'?G.blue:MC[m.c])[i%3],g:600});beep(170,.14,'square',.09,-90);if(m.k==='mimic')for(let i=0;i<2;i++)things.push({k:'ore',o:{n:'pink gem',v:130,c:['#f06ab8','#ffd9f2']},x:m.x+i*16-8,y:m.y-14,vy:-160,s:1});if(R()<.4)things.push({k:'puff',x:m.x,y:m.y-10,vy:-40})}}
 // new cave monsters, all facing right
 const shardback=()=>{for(const q of[-20,-6,10,22])ln(`M${q} -8l${q>0?4:-4} 9`,'#16324a',7);for(const[q,h,z,c]of[[-24,-20,.62,'blue'],[-10,-30,.8,'pink'],[7,-32,.72,'blue']])at(q,h,z,q*.018,gem(G[c]));
  pa('M-36 -9Q-37 -38 -4 -40Q30 -40 37 -16Q36 -2 2 -1Q-32 -1 -36 -9Z',lg(0,-40,0,0,'#3f7fae','#1f3f6e'));for(const[q,w]of[[-22,-26],[-6,-32],[10,-31]])el(q,w,6,4,'#7fc4e8');pa('M30 -20L56 -27L38 -9Z','#c9f7ff');pa('M30 -20L56 -27L36 -17Z','#ffffff');eye(18,-24,7,1);eye(31,-22,5.5,1);ln('M10 -34L24 -30M27 -29L37 -30','#16324a',4);pa('M12 -11Q22 -6 34 -11Q30 -3 22 -3Q14 -3 12 -11Z','#141c33')};
@@ -108,7 +143,10 @@ const kingArt=(o,shut)=>()=>{for(const x of[-44,-16,20,46])bx(x-11,-16,22,17,7,'
  pa('M-4 -40Q30 -52 68 -40Q72 -14 52 -8Q20 -2 -2 -12Q-10 -24 -4 -40Z','#22102f');for(const x of[6,20,34,48])pa(`M${x-6} -44L${x+1} ${shut?-30:-27}L${x+8} -45Z`,'#fff4d8');for(const x of[12,27,42])pa(`M${x-6} -8L${x} -21L${x+7} -8Z`,'#fff4d8');
  if(shut)ln('M4 -66Q14 -58 24 -66M36 -66Q46 -58 56 -66','#1d1020',5);else if(o){for(const x of[14,46])ln(`M${x-9} -76L${x+9} -58M${x+9} -76L${x-9} -58`,'#ffffff',6)}else{eye(14,-68,13,1);eye(46,-67,12,1);ln('M-4 -88L26 -80M36 -79L62 -87','#22102f',8)}
  at(20,-94,1.05,.1,crownArt)};
-const HIT={bat:5,grub:7,big:12,shard:12,mimic:9,spit:5};
+const cinderArt=hot=>()=>{ln('M-11 -5l-6 6M-3 -4l-2 5M7 -4l3 5M13 -6l6 6','#3a1a16',4.5);el(0,-17,19,17,hot?'#fff0b0':'#4a2a28');el(-3,-20,15,12,hot?'#ffffff':'#6a3a34');pa('M-15 -20L-8 -14L-11 -7L-3 -11L1 -4L6 -12L14 -8L10 -17L2 -14L-4 -20L-8 -17Z',hot?'#ff5a2a':'#ff9a2c');eye(4,-22,5.5,1);eye(14,-21,5,1);ln('M-6 -32Q-10 -42 -3 -46','#8a5a34',3);el(-2,-47,4.5,4.5,'#ffd35c');el(-2,-47,2,2,'#ffffff')};
+const finArt=()=>{pa('M-34 -10Q-46 -24 -50 -14Q-46 -8 -50 2Q-42 4 -34 -8Z','#ffb03c');pa('M-12 -20Q-6 -40 10 -36Q6 -28 12 -20Z','#ffb03c');pa('M-36 -10Q-18 -27 10 -23Q32 -20 38 -8Q28 4 4 4Q-20 4 -36 -10Z',lg(0,-26,0,4,'#ff7a3c','#b52a1c'));pa('M-22 -5Q0 5 26 -1Q14 5 0 4Q-14 3 -22 -5Z','#ffd98a');pa('M16 -5L39 -9L32 1Q22 3 16 -5Z','#3a1016');for(const x of[20,26,32])pa(`M${x-3} -6L${x} 0L${x+3} -7Z`,'#fff4d8');eye(18,-14,6,1);for(const x of[-14,-4,5])ln(`M${x} -17Q${x-5} -9 ${x} -2`,'#8a1f18',2.5)};
+const smeltArt=()=>{for(const x of[-13,13])bx(x-9,-14,18,15,4,'#2e2830');for(const[x,h]of[[-15,20],[2,28]]){bx(x-6,-64-h+18,13,h+4,3,'#4a424c');bx(x-8,-66-h+18,17,6,2,'#6a606c');el(x,-66-h+18,5,2.5,'#ff9a3c')}pa('M-29 -16Q-32 -62 -4 -64Q28 -63 30 -18Q28 -8 0 -8Q-27 -8 -29 -16Z',lg(0,-64,0,-8,'#7d7380','#4a424e','#2e2830'));bx(-9,-34,36,21,6,'#1d1218');bx(-7,-32,32,17,5,lg(0,-32,0,-15,'#fff0a0','#ff8a2a','#c8301a'));for(const x of[-1,7,15])bx(x,-33,3.5,20,1,'#2e2830');eye(3,-46,7,1);eye(19,-45,6.5,1);for(const[x,y]of[[-22,-44],[-23,-26],[-15,-54]])el(x,y,2.6,2.6,'#b0a4b4');ln('M-30 -36Q-42 -30 -38 -18M30 -36Q40 -30 37 -20','#4a424c',7)};
+const HIT={bat:5,grub:7,big:12,shard:12,mimic:9,spit:5,fin:12,smelt:13};
 function hurtHero(n,dir){H.hurt=.8;H.calm=0;H.hp-=n;H.vx+=dir*170;H.vy=Math.min(H.vy,-120);shake=.25;beep(120,.16,'sawtooth',.14,-50)}
 function follow(m,dt,s,dx,dy,dist,near){const cx=Math.floor(m.x/C),cy=Math.floor(m.y/C),n=flow.get(id(cx,cy));let tx=0,ty=0;
  if(dist<near){tx=dx;ty=dy}else if(n!==undefined){let b=n,B=[cx,cy];for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]]){const v=flow.get(id(cx+p,cy+q));if(v!==undefined&&v<b)b=v,B=[cx+p,cy+q]}tx=(B[0]+.5)*C-m.x;ty=(B[1]+.5)*C-m.y}
@@ -121,13 +159,26 @@ function crawl(m,dt,s,w,h,dx,dy,dist){m.face=Math.abs(dx)>6?Math.sign(dx):m.face
  if(c.hx){if(dy<-30)m.vy=-105;else{m.chew+=dt;if(m.chew>.4){m.chew=0;const X=Math.floor((m.x+m.face*(w+8))/C),Y=Math.floor((m.y-2)/C);dig(X,Y,'mon');dig(X,Y-1,'mon')}}}
  else if(g&&dy>46&&Math.abs(dx)<70){m.chew+=dt;if(m.chew>.45){m.chew=0;const Y=Math.floor((m.y+4)/C);for(const p of[-w,w])dig(Math.floor((m.x+p)/C),Y,'mon')}}
  else if(g&&dy<-60&&Math.abs(dx)<60&&R()<dt)m.vy=-360}
+function stepFire(m,dt,dx,dy,dist){const d=deep3();
+ if(m.k==='cinder'){if(m.fuse>0){m.fuse-=dt;m.vx*=1-dt*2.5;m.vy=Math.min(560,m.vy+900*dt);move(m,dt,11,20);if(m.fuse<=0)pop(m);return}
+  crawl(m,dt,118+d*24,11,20,dx,dy,dist);if(dist<46&&!over)light(m,.6);return}
+ if(m.k==='fin'){const wet=lavaAt(m.x,m.y-4)||lavaAt(m.x,m.y-16);
+  if(wet&&!(m.leap&&m.vy<0)){m.leap=false;m.dry=0;m.face=Math.sign(dx)||m.face;const top=!lavaAt(m.x,m.y-26),ahead=lavaAt(m.x+m.face*26,m.y-4);m.vx+=((ahead?m.face*120:0)-m.vx)*dt*5;m.vy+=((top?0:-60)+Math.sin(m.t*4)*18-m.vy)*dt*6;
+   if(m.cd2<=0&&!over&&Math.abs(dx)<190&&dy<40&&dy>-270&&sees(m.x,m.y-26,H.x,H.y-26)){m.wind=(m.wind||0)+dt;if(m.wind>.4){m.wind=0;m.leap=true;const h=cl(-dy+50,70,280);m.vy=-Math.sqrt(1800*h);m.vx=cl(dx/(-m.vy/900),-260,260);m.cd2=2.4;beep(300,.25,'triangle',.12,260);steam(m.x,m.y-20,4)}}else m.wind=0;move(m,dt,13,18);return}
+  m.vy=Math.min(640,m.vy+900*dt);const c=move(m,dt,13,18);if(c.hy>0){m.leap=false;m.dry=(m.dry||0)+dt;m.vx*=1-dt*6;if(m.dry>.5&&R()<dt*4){m.vy=-170;m.vx=(R()-.5)*180}m.hp-=dt*5;if(m.hp<=0)hitMon(m,0)}return}
+ // smelter: slow and tough, lobs lava that leaves a puddle
+ if(m.wind>0){m.wind-=dt;m.vx=0;m.vy=Math.min(500,m.vy+900*dt);move(m,dt,19,42);if(m.wind<=0&&!over){const t=.95,X=m.x+m.face*8,Y=m.y-50;shots.push({x:X,y:Y,vx:cl((H.x-X)/t,-330,330),vy:(H.y-20-Y)/t-.5*620*t,t:4,g:620,lava:1});beep(150,.25,'sawtooth',.12,120);m.cd2=2.6+R()*.8}return}
+ crawl(m,dt,40+d*12,19,42,dx,dy,dist);if(m.cd2<=0&&dist<350&&dist>70&&sees(m.x,m.y-48,H.x,H.y-30)){m.wind=.65;m.face=Math.sign(dx)||m.face}}
 function stepMon(m,dt){if(m.k==='boss')return stepKing(m,dt);
+ if(m.y>(L3-1)*C&&m.k!=='fin'&&m.k!=='smelt'&&lavaAt(m.x,m.y-4)){if(m.k==='cinder')light(m,.25);else{m.hp-=dt*9;m.vy=Math.min(m.vy,60);if(R()<.3)steam(m.x,m.y-8,1);if(m.hp<=0){hitMon(m,0);return}}}
  const dx=H.x-m.x,dy=(H.y-26)-(m.y-14),dist=Math.hypot(dx,dy),d=deep();if(!m.awake&&dist>900)return;
  m.t+=dt;m.cd-=dt;m.cd2-=dt;m.hurt-=dt;
  if(!m.awake){const r=m.k==='bat'?170:m.k==='mimic'?62:m.k==='spit'?250:210;if(dist<r&&!over){m.awake=true;if(m.k==='mimic'){float('!',m.x,m.y-50,'#ff9ad8');beep(240,.25,'square',.12,260);m.cd=.45;m.vy=-190}}
-  if(m.k==='grub'||m.k==='shard'){m.vx=m.face*18;m.vy=Math.min(500,m.vy+900*dt);const ox=m.x,oy=m.y;const c=move(m,dt,13,24);if(c.hx||(!blocked(m.x+m.face*18,m.y+6,3,6)))m.face*=-1,m.x=ox}
+  if(m.k==='fin'){const w=lavaAt(m.x+m.face*22,m.y-4);if(!w)m.face*=-1;m.vx=m.face*(w?26:0);m.vy=lavaAt(m.x,m.y-26)?-20:lavaAt(m.x,m.y-4)?0:200;move(m,dt,13,18)}
+  else if(m.k==='grub'||m.k==='shard'||m.k==='cinder'||m.k==='smelt'){m.vx=m.face*18;m.vy=Math.min(500,m.vy+900*dt);const ox=m.x,oy=m.y;const c=m.k==='smelt'?move(m,dt,19,42):move(m,dt,13,24);if(c.hx||lavaAt(m.x+m.face*24,m.y+14)||(!blocked(m.x+m.face*18,m.y+6,3,6)))m.face*=-1,m.x=ox}
   else if(m.k==='mimic'){m.vx=0;m.vy=Math.min(500,m.vy+900*dt);move(m,dt,12,20)}return}
- if(m.k==='bat'){follow(m,dt,105+d*45,dx,dy,dist,60);move(m,dt,9,12);m.face=dx>0?1:-1}
+ if(m.k==='cinder'||m.k==='smelt'||m.k==='fin')stepFire(m,dt,dx,dy,dist);
+ else if(m.k==='bat'){follow(m,dt,105+d*45,dx,dy,dist,60);move(m,dt,9,12);m.face=dx>0?1:-1}
  else if(m.k==='spit'){const v=dist<340&&sees(m.x,m.y-10,H.x,H.y-28);m.face=dx>0?1:-1;
   if(v&&dist<150){m.vx+=(-dx/dist*(dist<95?55:0)-m.vx)*dt*4;m.vy+=(Math.sin(m.t*3)*26-(dist<95?dy/dist*30:0)-m.vy)*dt*4}else follow(m,dt,72,dx,dy,dist,0);move(m,dt,10,20);
   if(m.wind>0){m.wind-=dt;if(m.wind<=0&&!over){const l=Math.hypot(dx,dy)||1;shots.push({x:m.x,y:m.y-12,vx:dx/l*235,vy:dy/l*235,t:2.4});beep(980,.12,'triangle',.08,-400);m.cd2=2+R()*.8}}else if(v&&m.cd2<=0)m.wind=.5}
@@ -138,7 +189,7 @@ function stepMon(m,dt){if(m.k==='boss')return stepKing(m,dt);
   else{crawl(m,dt,48+d*14,17,30,dx,dy,dist);if(m.cd2<=0&&dist<290&&Math.abs(dy)<44&&sees(m.x,m.y-16,H.x,H.y-20)){m.wind=.55;m.cd2=3;float('!',m.x,m.y-56,'#a8f0ff')}}}
  else if(m.k==='mimic')crawl(m,dt,125,12,24,dx,dy,dist);
  else crawl(m,dt,(m.big?52:72)+d*28,m.big?17:13,m.big?34:24,dx,dy,dist);
- if(dist<(m.big||m.k==='shard'?44:34)&&m.cd<=0&&H.hurt<=0&&!over&&!(lift&&lift.st==='up')){m.cd=1.1;hurtHero(HIT[m.big?'big':m.k]*(1+(m.tough||0)*.6),Math.sign(dx||1));if(m.dash>0){m.dash=0;m.stun=.6}}
+ if(m.dead||m.k==='cinder')return;if(dist<(m.big||m.k==='shard'||m.k==='smelt'?44:34)&&m.cd<=0&&H.hurt<=0&&!over&&!(lift&&lift.st==='up')){m.cd=1.1;hurtHero(HIT[m.big?'big':m.k]*(1+(m.tough||0)*.6)*(m.fire?2.2:1),Math.sign(dx||1));if(m.dash>0){m.dash=0;m.stun=.6}}
 }
 /* ---------- King Geode ----------
  His crystal armor turns drills away. Hitting a wall mid-charge or a stick of TNT cracks it for a moment. */
@@ -153,8 +204,8 @@ function tntKing(m){if(m.st==='sleep'||m.dead)return;if(time-(m.boomT||-99)<8||m
 function killKing(m){m.dead=true;haz=[];shots=[];shake=.9;H.king=true;const first=!save.boss;save.boss++;store();
  for(let i=0;i<4;i++)rings.push({x:m.x,y:m.y-60,t:i*.18,boom:1});for(let i=0;i<90;i++){const a=R()*6.3,v=90+R()*520;fx.push({x:m.x,y:m.y-60,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:.6+R()*.8,r:3+R()*8,c:['#8fe6ff','#ff9ad8','#ffffff','#ffd35c'][i%4],g:500})}
  things.push({k:'ore',o:{n:"king's heart",v:first?4000:1500,big:1,c:['#ff5fb0','#ffd9f2']},x:m.x,y:m.y-60,vy:-320,s:1});for(let i=0;i<6;i++)things.push({k:'ore',o:ORE[5],x:cl(m.x+(i-2.5)*44,(HALL.x0+1)*C,(HALL.x1-1)*C),y:m.y-50,vy:-150-R()*160,s:1});
- for(const q of[-1,1])things.push({k:'air',heal:40,x:cl(m.x+q*150,(HALL.x0+1)*C,(HALL.x1-1)*C),y:HALL.y1*C-2,vy:0});for(const o of mons)if(o!==m&&inHall()&&o.y>L2*C)hitMon(o,99);
- say('King Geode is down! Grab his heart, then ring the bell.',false,6);[262,330,392,523,659,784].forEach((f,i)=>beep(f,.25+i*.12,'triangle',.1));beep(55,1,'sawtooth',.25,-20)}
+ for(const q of[-1,1])things.push({k:'air',heal:40,x:cl(m.x+q*150,(HALL.x0+1)*C,(HALL.x1-1)*C),y:HALL.y1*C-2,vy:0});for(const o of mons)if(o!==m&&inHall()&&o.y>L2*C&&o.y<L3*C)hitMon(o,99);
+ say('King Geode is down! Grab his heart, then ring the bell or drill the glowing floor.',false,7);[262,330,392,523,659,784].forEach((f,i)=>beep(f,.25+i*.12,'triangle',.1));beep(55,1,'sawtooth',.25,-20)}
 const slam=(m,n)=>{shake=.45;beep(60,.35,'square',.22,-25);for(const d of[-1,1])haz.push({k:'wave',x:m.x+d*50,y:m.y,d,t:2.6});for(let i=0;i<n;i++)haz.push({k:'drop',x:cl(i?H.x+(R()-.5)*620:H.x,(HALL.x0+.7)*C,(HALL.x1-.7)*C),y:HALL.y0*C+4,vy:0,w:.75+i*.13})};
 function stepKing(m,dt){const dx=H.x-m.x,near=Math.abs(dx),mad=m.hp<m.max*.5,fast=mad?1.3:1,up=lift&&lift.st==='up';m.t+=dt;m.hurt-=dt;m.cd-=dt;m.s=(m.s||0)-dt;m.open=Math.max(0,m.open-dt);
  if(m.st==='sleep'){if(inHall()&&!over&&!up){m.st='roar';m.s=1.5;m.awake=true;m.face=Math.sign(dx)||1;shake=.8;beep(70,1.3,'sawtooth',.3,40);say('King Geode is awake!',true,3)}return}
@@ -176,9 +227,9 @@ function stepHaz(dt){const safe=over||(lift&&lift.st==='up');for(const h of haz)
   else if(h.w>0){h.w-=dt;if(R()<.35)fx.push({x:h.x+(R()-.5)*18,y:h.y,vx:0,vy:60,l:.4,r:2+R()*2,c:'#ffd9f2',g:300})}
   else{h.vy+=900*dt;h.y+=h.vy*dt;const hit=!safe&&Math.abs(h.x-H.x)<27&&h.y+34>H.y-54&&h.y<H.y;if(hit&&H.hurt<=0)hurtHero(8,h.x<H.x?1:-1);if(hit||solid(Math.floor(h.x/C),Math.floor((h.y+30)/C))){h.t=0;beep(700,.12,'triangle',.07,-300);for(let i=0;i<8;i++)fx.push({x:h.x,y:h.y+24,vx:(R()-.5)*240,vy:-R()*200,l:.4,r:2+R()*4,c:i%2?'#ff9ad8':'#ffffff',g:600})}}}
  haz=haz.filter(h=>h.t===undefined||h.t>0)}
-function stepShots(dt){for(const b of shots){b.t-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(solid(Math.floor(b.x/C),Math.floor(b.y/C)))b.t=0;
-  if(Math.abs(b.x-H.x)<22&&b.y>H.y-58&&b.y<H.y&&!over&&!(lift&&lift.st==='up')){b.t=0;if(H.hurt<=0)hurtHero(6,Math.sign(b.vx||1))}
-  if(b.t<=0)for(let i=0;i<5;i++)fx.push({x:b.x,y:b.y,vx:(R()-.5)*180,vy:-R()*140,l:.3,r:2+R()*2,c:'#ffb0f0',g:400})}shots=shots.filter(b=>b.t>0)}
+function stepShots(dt){for(const b of shots){const ox=b.x,oy=b.y;b.t-=dt;if(b.g)b.vy+=b.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(solid(Math.floor(b.x/C),Math.floor(b.y/C)))b.t=0;
+  if(Math.abs(b.x-H.x)<22&&b.y>H.y-58&&b.y<H.y&&!over&&!(lift&&lift.st==='up')){b.t=0;if(H.hurt<=0)hurtHero(b.lava?17:6,Math.sign(b.vx||1))}if(b.t<=0&&b.lava){const i=id(Math.floor(ox/C),Math.floor(oy/C));if(oy>L3*C&&!T[i])LV[i]=Math.min(8,LV[i]+4)}
+  if(b.t<=0)for(let i=0;i<5;i++)fx.push({x:b.x,y:b.y,vx:(R()-.5)*180,vy:-R()*140,l:.3,r:2+R()*2,c:b.lava?'#ff8a2a':'#ffb0f0',g:400})}shots=shots.filter(b=>b.t>0)}
 
 /* ---------- the bell and the lift ---------- */
 const LIFT_T=15,LIFT_WAIT=10;
@@ -186,17 +237,19 @@ function ring(){if(over||lift)return;if(king&&!king.dead&&inHall()){say('King Ge
  let fy=Math.floor((H.y-1)/C)+1;while(fy<GH-2&&!solid(Math.floor(H.x/C),fy)&&fy*C-H.y<300)fy++;
  lift={x:cl(Math.round(H.x/C),inHall()?HALL.x0+4:4,inHall()?HALL.x1-4:GW-4)*C,fy:fy*C,y:-150,t:0,st:'down',cut:-1};wakeUp(760*gear('bell'));wave=.8;placeGuns();say('The bell woke everything up! Lift in 15 seconds.',true,4);clang()}
 function stepLift(dt){const L=lift;L.t+=dt;
+ // the bell post sprays water, so the spot where you wait stays clear of lava
+ if((L.st==='down'||L.st==='wait')&&L.fy>L3*C)coolLava(L.x/C,Math.floor(L.fy/C)-5,Math.floor(L.fy/C));
  // if the floor under you gives way, the stop moves down with you
  if((L.st==='down'||L.st==='wait')&&H.ground&&Math.abs(H.x-L.x)<2.6*C&&H.y>L.fy+6&&H.y-L.fy<12*C&&!(king&&!king.dead&&inHall()))L.to=Math.ceil((H.y-2)/C)*C;
  if(L.to>L.fy&&(L.st==='down'||L.st==='wait')){L.fy=Math.min(L.to,L.fy+300*dt);if(L.st==='wait'){L.y=L.fy;L.t=Math.min(L.t,LIFT_WAIT-3)}const last=Math.ceil(L.fy/C)-1;if(L.st==='wait')while(L.cut<last){L.cut++;for(let x=-2;x<2;x++)dig(L.x/C+x,L.cut,'lift')}}
- if(L.st==='down'){L.y=mix(-60,L.fy,Math.min(1,L.t/LIFT_T));const row=Math.floor((L.y+C*.9)/C);while(L.cut<row&&L.cut<L.fy/C-1){L.cut++;for(let x=-2;x<2;x++)dig(L.x/C+x,L.cut,'lift')}
+ if(L.st==='down'){L.y=mix(-60,L.fy,Math.min(1,L.t/LIFT_T));const row=Math.floor((L.y+C*.9)/C);while(L.cut<row&&L.cut<L.fy/C-1){L.cut++;for(let x=-2;x<2;x++)dig(L.x/C+x,L.cut,'lift')}if(L.cut>=L3-3)coolLava(L.x/C,L.cut-3,L.cut+4);
   for(const m of mons)if(Math.abs(m.x-L.x)<56&&m.y>L.y-20&&m.y-24<L.y+10&&L.t<LIFT_T)hitMon(m,40*dt);
   if(Math.floor(L.t/1.15)!==Math.floor((L.t-dt)/1.15)){rings.push({x:L.x,y:L.fy-40,t:0});clang()}
   if(L.t>=LIFT_T){L.st='wait';L.t=0;shake=.35;L.y=L.fy;beep(80,.3,'square',.18,-30);say('The lift is here. Get in!',true,3)}}
  else if(L.st==='wait'){const inn=Math.abs(H.x-L.x)<40&&Math.abs(H.y-L.fy)<50;L.in=inn?(L.in||0)+dt:0;if(L.in>.45){L.st='up';L.t=0;H.x=L.x;H.vx=H.vy=0;clang();say('Going up!')}else if(L.t>LIFT_WAIT){L.st='gone';L.t=0;say('The lift left without you. Ring again!',true,4)}}
  else if(L.st==='up'){L.y-=Math.min(2600,120+L.t*750)*dt;H.y=L.y-4;H.x=L.x;if(L.y<=-4){H.y=L.y=-4;cashIn('lift')}}
  else{L.y-=(200+L.t*500)*dt;if(L.y<-260)lift=null}
- if(lift&&(L.st==='down'||L.st==='wait')){wave-=dt;if(wave<=0){wave=(inCaves()?mix(1.75,1.35,deep2()):mix(2.2,.95,deep()))*(.8+R()*.4)*(1-load()*.2)*(1-Math.min(1.45,greed())*.55)/gear('bell');spawnWave()}}}
+ if(lift&&(L.st==='down'||L.st==='wait')){wave-=dt;if(wave<=0){wave=(inFire()?mix(.85,.7,deep3()):inCaves()?mix(1.75,1.35,deep2()):mix(2.2,.95,deep()))*(.8+R()*.4)*(1-load()*.2)*(1-Math.min(1.45,greed())*.55)/gear('bell');spawnWave()}}}
 function throwTnt(){if(over||H.tnt<=0||(lift&&lift.st==='up'))return;H.tnt--;bombs.push({x:H.x+H.face*14,y:H.y-24,vx:H.face*150+H.vx*.4,vy:-130,t:1.15})}
 function boom(b){shake=.5;rings.push({x:b.x,y:b.y,t:.4,boom:1});beep(60,.5,'sawtooth',.3,-30);const r=2.9,cx=b.x/C,cy=b.y/C;for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(Math.hypot(x+.5-cx,y+.5-cy)<r&&y>=0&&x>=0&&x<GW&&y<GH)dig(x,y,'tnt');
  for(const m of mons)if(Math.hypot(m.x-b.x,mid(m)-b.y)-girth(m)<125)m.k==='boss'?tntKing(m):hitMon(m,14);if(Math.hypot(H.x-b.x,H.y-26-b.y)<80){H.hp-=14;H.hurt=.5;H.vy=-260}wakeUp(420);
@@ -207,7 +260,7 @@ function placeGuns(){guns=[];for(let i=0;i<gear('turret');i++){const x=lift.x+(i
 function stepGuns(dt){if(!lift||lift.st==='gone'||lift.st==='up'){if(guns.length&&(!lift||lift.y<lift.fy-400))guns=[];return}
  for(const u of guns){u.cd-=dt;u.fl-=dt;u.vy=Math.min(500,u.vy+900*dt);move(u,dt,12,30);let b=null,bd=250;for(const m of mons){if(!m.awake)continue;const q=Math.hypot(m.x-u.x,m.y-14-(u.y-34));if(q<bd&&sees(u.x,u.y-34,m.x,m.y-14))bd=q,b=m}
   if(b){u.f=b.x>=u.x?1:-1;u.ang=Math.atan2(b.y-14-(u.y-34),Math.abs(b.x-u.x)+4);if(u.cd<=0){u.cd=.34;u.fl=.07;hitMon(b,gear('turret','dmg'));u.sx=b.x;u.sy=b.y-14;beep(420,.05,'square',.04,-160)}}}}
-function moleTarget(m){const cx=Math.floor(H.x/C),cy=Math.floor((H.y-26)/C),low=inCaves();let b=null,bs=-1e9;for(let y=Math.max(0,cy-7);y<=Math.min(GH-3,cy+8);y++)for(let x=Math.max(2,cx-10);x<=Math.min(GW-3,cx+10);x++){const i=id(x,y);if(!OR[i]||!T[i]||(y>=L1)!==low||moles.some(o=>o!==m&&o.go===i))continue;const s=ORE[OR[i]].v*.5-Math.hypot((x+.5)*C-m.x,(y+.5)*C-m.y)/C*3;if(s>bs)bs=s,b=i}return b}
+function moleTarget(m){const cx=Math.floor(H.x/C),cy=Math.floor((H.y-26)/C),low=layer(cy);let b=null,bs=-1e9;for(let y=Math.max(0,cy-7);y<=Math.min(GH-3,cy+8);y++)for(let x=Math.max(2,cx-10);x<=Math.min(GW-3,cx+10);x++){const i=id(x,y);if(!OR[i]||!T[i]||layer(y)!==low||moles.some(o=>o!==m&&o.go===i))continue;if(LV[i-1]||LV[i+1]||LV[i-GW]||LV[i+GW])continue;const s=ORE[OR[i]].v*.5-Math.hypot((x+.5)*C-m.x,(y+.5)*C-m.y)/C*3;if(s>bs)bs=s,b=i}return b}
 function stepMoles(dt){for(const m of moles){m.t-=dt;const goTo=(x,y,s)=>{const dx=x-m.x,dy=y-m.y,l=Math.hypot(dx,dy);if(Math.abs(dx)>3)m.face=Math.sign(dx);if(l>2){const k=Math.min(l,s*dt);m.x+=dx/l*k;m.y+=dy/l*k}m.run=l>4;return l<14};const sp=gear('mole','speed');
   const X=Math.floor(m.x/C),Y=Math.floor((m.y-8)/C);m.under=Y>=0&&solid(X,Y);if(m.under&&m.run&&R()<.35){const c=band(Math.max(0,Y));fx.push({x:m.x-m.face*10,y:m.y-6,vx:(R()-.5)*70,vy:-R()*80,l:.35,r:2+R()*4,c:c[3],g:500})}
   if(Math.hypot(m.x-H.x,m.y-H.y)>620){m.x=H.x-H.face*30;m.y=H.y;m.go=null;if(m.st!=='back')m.st='home'}
@@ -223,9 +276,11 @@ function stepHero(dt){
  const sp=205*(1-L*.38);H.vx+=(ix*sp-H.vx)*Math.min(1,dt*(H.ground?14:8));if(ix)H.face=ix;
  if(ix||iy){const v=Math.abs(i.y)>Math.abs(i.x);H.ax=v?0:ix;H.ay=v?iy:0;if(!H.ax&&!H.ay)H.ax=H.face}
  H.vy=Math.min(620,H.vy+1050*dt);
+ H.burn=(H.burn||0)-dt;H.wet=lavaAt(H.x,H.y-3)||lavaAt(H.x,H.y-34);if(H.wet){H.vx*=1-dt*5;H.vy=Math.min(H.vy,110);H.boost=Math.max(H.boost,.25);if(R()<.5)fx.push({x:H.x+(R()-.5)*26,y:H.y-10,vx:(R()-.5)*70,vy:-80-R()*90,l:.4,r:3+R()*4,c:R()<.5?'#ffd35c':'#ff6a2a',g:200});
+  if(H.burn<=0){H.burn=.5;H.hp-=6;H.calm=0;H.hurt=Math.max(H.hurt,.25);shake=Math.max(shake,.12);beep(160,.18,'sawtooth',.12,-70);if(!H.burnt){H.burnt=1;say('Lava! Fly out!',true,2.5)}}}
  H.jet=false;if(iy<0&&H.boost>0){H.jet=true;H.boost-=dt/(1.5*gear('boots'));H.vy+=(-265*(1-L*.3)-H.vy)*Math.min(1,dt*9);if(R()<.7)fx.push({x:H.x-H.face*13+(R()-.5)*8,y:H.y-6,vx:(R()-.5)*50,vy:140+R()*90,l:.25+R()*.2,r:3+R()*4,c:R()<.5?'#ffd35c':'#ff8a2a',g:0})}
  // drilling: everything the body is about to push into takes damage
- let dr=false;const bite=(x,y,w,h)=>{for(let b=Math.floor((y-h)/C);b<=Math.floor((y-.01)/C);b++)for(let a=Math.floor((x-w)/C);a<=Math.floor((x+w-.01)/C);a++)if(b>=0&&a>=0&&a<GW&&b<GH&&T[id(a,b)]){const k=id(a,b);if(T[k]===BED){if(b>=L2)locked(b>=HALL.y1?0:2);continue}if((T[k]===GATE||T[k]===SEAL)&&save.up.drill<2){locked(1);continue}dr=true;HPc[k]+=dt*gear('drill');if(HPc[k]>hard(a,b))dig(a,b,'me')}};
+ let dr=false;const bite=(x,y,w,h)=>{for(let b=Math.floor((y-h)/C);b<=Math.floor((y-.01)/C);b++)for(let a=Math.floor((x-w)/C);a<=Math.floor((x+w-.01)/C);a++)if(b>=0&&a>=0&&a<GW&&b<GH&&T[id(a,b)]){const k=id(a,b);if(T[k]===BED){if(b>=L2)locked(b>=GH-2?0:b>=L3-1?-1:b>=HALL.y1?4:2);continue}if(T[k]===PLUG&&!king.dead){locked(3);continue}if((T[k]===GATE||T[k]===SEAL)&&save.up.drill<2){locked(1);continue}dr=true;HPc[k]+=dt*gear('drill');if(HPc[k]>hard(a,b))dig(a,b,'me')}};
  if(ix)bite(H.x+ix*9,H.y,H.w,H.h);if(iy>0&&H.ground)bite(H.x,H.y+9,H.w-3,H.h);if(iy<0)bite(H.x,H.y-9,H.w-3,H.h);
  const c=move(H,dt,H.w,H.h);H.x=cl(H.x,2*C+20,GW*C-2*C-20);H.ground=c.hy>0||blocked(H.x,H.y+2,H.w,4);if(H.ground)H.boost=Math.min(1,H.boost+dt*2.2);
  H.walk+=Math.abs(H.vx)*dt;H.drilling=dr;H.drill+=dt*(dr?22:4);
@@ -237,8 +292,8 @@ function stepHero(dt){
  // air
  if(H.y<=2){H.air=Math.min(H.airMax,H.air+dt*60);if(H.bag.length&&H.ground&&H.y<=0&&H.max>8*C)return cashIn('climb')}else H.air-=dt;
  if(H.air<=0){H.air=0;H.hp-=dt*11;H.choke-=dt;if(H.choke<=0){H.choke=1;beep(90,.2,'sine',.2)}}
- H.max=Math.max(H.max,H.y);if(!H.low&&H.y>(L1+2)*C){H.low=true;if(!save.deep){save.deep=1;store();say('Crystal Caves! Everything here is worth more.',false,5)}else say('Crystal Caves')}if(!H.snore&&H.y>(L2-9)*C){H.snore=true;say(save.boss?'King Geode is snoring below.':'Something huge is snoring below...',true,4)}if(H.hp<=0)die(H.air<=0?'You ran out of air.':king&&king.awake&&!king.dead?'King Geode got you.':'The monsters got you.')}
-let lockT=-99;function locked(g){if(time-lockT>6){lockT=time;say(g===2?'Solid rock. Look for the pink crust nearer the middle.':g?'Crystal crust. You need the Sapphire bit from the shop.':'Solid rock. The Furnace is not in this version yet.',false,4)}}
+ H.max=Math.max(H.max,H.y);if(!H.low&&H.y>(L1+2)*C){H.low=true;if(!save.deep){save.deep=1;store();say('Crystal Caves! Everything here is worth more.',false,5)}else say('Crystal Caves')}if(!H.fire&&inFire()){H.fire=true;if(!save.fire){save.fire=1;store();say('The Furnace! Lava flows, so watch what you dig into.',true,6)}else say('The Furnace')}if(!H.snore&&H.y>(L2-9)*C){H.snore=true;say(save.boss?'King Geode is snoring below.':'Something huge is snoring below...',true,4)}if(H.hp<=0)die(H.air<=0?'You ran out of air.':king&&king.awake&&!king.dead?'King Geode got you.':'The monsters got you.')}
+let lockT=-99;function locked(g){if(g===-1)return;if(time-lockT>6){lockT=time;say(g===4?'Solid rock. Only the glowing patch gives way.':g===3?'King Geode guards the way down. Beat him first.':g===2?'Solid rock. Look for the pink crust nearer the middle.':g?'Crystal crust. You need the Sapphire bit from the shop.':'Solid rock. This is as deep as it goes for now.',false,4)}}
 function stepThings(dt){for(const t of things){t.vy=Math.min(500,t.vy+(t.k==='puff'?-30:800)*dt);let n=t.y+t.vy*dt;if(t.vy>0&&solid(Math.floor(t.x/C),Math.floor(n/C))){n=Math.max(t.y,Math.floor(n/C)*C);t.vy=0}t.y=n;t.age=(t.age||0)+dt;
   const q=Math.hypot(t.x-H.x,(t.y-14)-(H.y-26));if(q<(t.k==='gem'?50:44)&&!over){
    if(t.k==='gem'){if(take({n:t.c+' gem',v:t.v},t.x,t.y-40)){t.dead=1;for(let i=0;i<8;i++)fx.push({x:t.x,y:t.y-18,vx:(R()-.5)*220,vy:-R()*220,l:.5,r:2+R()*3,c:`rgb(${GEMS[t.c].l})`,g:500})}}
@@ -246,7 +301,7 @@ function stepThings(dt){for(const t of things){t.vy=Math.min(500,t.vy+(t.k==='pu
    else{const a=t.k==='air'?15:3;H.air=Math.min(H.airMax,H.air+a);t.dead=1;float('+'+a+' air',t.x,t.y-34,'#a8f0ff');if(t.heal){H.hp=Math.min(H.hpMax,H.hp+t.heal);float('+'+t.heal+' health',t.x,t.y-56,'#a8ec86')}beep(700,.18,'sine',.12,300)}}
   if(t.k==='puff'&&t.age>7)t.dead=1}things=things.filter(t=>!t.dead)}
 
-function step(dt){time+=dt;
+function step(dt){time+=dt;if(H.y>(L2-20)*C||(lift&&lift.y>(L3-8)*C)){lavaT-=dt;if(lavaT<=0){lavaT=.075;flowLava()}}
  if(!over){if(!(lift&&lift.st==='up'))stepHero(dt);if(over)return;if(lift)stepLift(dt);if(over)return}
  flowT-=dt;if(flowT<=0){flowT=.3;flowField()}
  for(const m of mons)stepMon(m,dt);stepShots(dt);stepHaz(dt);stepGuns(dt);if(!(lift&&lift.st==='up'))stepMoles(dt);for(let i=0;i<mons.length;i++){const a=mons[i];if(!a.awake||a.k==='boss')continue;for(let j=i+1;j<mons.length;j++){const b=mons[j],dx=b.x-a.x;if(b.awake&&b.k!=='boss'&&Math.abs(dx)<30&&Math.abs(a.y-b.y)<30){const p=(dx<0?-1:1)*dt*420;a.vx-=p;b.vx+=p}}}mons=mons.filter(m=>!m.dead);if(over)return tail(dt);stepThings(dt);
@@ -260,8 +315,8 @@ function debris(x,y,n,row){const c=band(row);for(let i=0;i<n;i++)fx.push({x:x+(R
 const $=i=>document.getElementById(i);
 function die(why){const w=worth();over=true;H.dead=true;save.runs++;save.best=Math.max(save.best,Math.round(H.max/C*M_PER));store();beep(200,.7,'sawtooth',.2,-150);show('Bag lost',`<p>${why}</p><div class="big">${num(w)} gold gone</div><p>${lift?'So close. The lift was on its way.':'Ring the bell sooner next time. The lift takes 15 seconds.'}</p>`,'Try again')}
 function cashIn(how){const w=worth();over=true;save.runs++;save.bank+=w;const d=Math.round(H.max/C*M_PER),rec=d>save.best;save.best=Math.max(save.best,d);store();[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,'triangle',.16),i*90));
- const n={};H.bag.forEach(b=>n[b.n]=(n[b.n]||0)+1);show(how==='climb'?'You climbed out':'You made it',`<div class="big">+${num(w)} gold</div><p>${Object.entries(n).map(([k,v])=>v+' '+k+(v>1&&/gem|diamond|crystal|amethyst/.test(k)?'s':'')).join(', ')||'Empty bag, but alive.'}</p>${H.king?'<p>You beat <b>King Geode</b>!</p>':''}${rec?`<p>New deepest: <b>${d} m</b></p>`:''}`,'Go down again')}
-function show(t,h,b){$('card').className='chip'+(save.runs?' wide':'');$('card').innerHTML=`<h1>${t}</h1>${h}${save.runs?'<div id="shop"></div>':''}<div id="gos"><button id="go" type="button">${b}</button>${save.deep?'<button id="golow" type="button">Start at Crystal Caves<small>160 m down, richer and meaner</small></button>':''}</div>`;if(save.runs)shop();$('panel').hidden=false;$('panel').scrollTop=0;$('acts').hidden=true;$('hud').hidden=true;$('boss').hidden=true;document.body.classList.remove('fight');$('msg').classList.remove('on');$('go').onclick=()=>start();if(save.deep)$('golow').onclick=()=>start(true);setTimeout(()=>$('go')&&$('go').focus({preventScroll:true}),350);noise(0)}
+ const n={};H.bag.forEach(b=>n[b.n]=(n[b.n]||0)+1);show(how==='climb'?'You climbed out':'You made it',`<div class="big">+${num(w)} gold</div><p>${Object.entries(n).map(([k,v])=>v+' '+(k==='ruby'&&v>1?'rubies':k)+(v>1&&/gem|diamond|crystal|amethyst|sunstone/.test(k)?'s':'')).join(', ')||'Empty bag, but alive.'}</p>${H.king?'<p>You beat <b>King Geode</b>!</p>':''}${rec?`<p>New deepest: <b>${d} m</b></p>`:''}`,'Go down again')}
+function show(t,h,b){$('card').className='chip'+(save.runs?' wide':'');$('card').innerHTML=`<h1>${t}</h1>${h}${save.runs?'<div id="shop"></div>':''}<div id="gos"><button id="go" type="button">${b}</button>${save.deep?`<button id="golow" type="button">${save.fire?'Crystal Caves':'Start at Crystal Caves'}<small>${save.fire?'Start at 160 m':'160 m down, richer and meaner'}</small></button>`:''}${save.fire?'<button id="gofire" type="button">The Furnace<small>Start at 360 m</small></button>':''}</div>`;if(save.runs)shop();$('panel').hidden=false;$('panel').scrollTop=0;$('acts').hidden=true;$('hud').hidden=true;$('boss').hidden=true;document.body.classList.remove('fight');$('msg').classList.remove('on');$('go').onclick=()=>start();if(save.deep)$('golow').onclick=()=>start(true);if(save.fire)$('gofire').onclick=()=>start(2);setTimeout(()=>$('go')&&$('go').focus({preventScroll:true}),350);noise(0)}
 const num=n=>n.toLocaleString('en-US');
 let tab='basic';
 function shop(){const list=Object.entries(SHOP).filter(([,o])=>!!o.sp===(tab==='special'));
@@ -279,7 +334,7 @@ function picture(k){const l=Math.min(SHOP[k].lv.length-1,save.up[k]+1),old=g;g=$
  else if(k==='tnt'){for(let i=0;i<Math.min(3,l);i++)at(32+(l===1?0:[-13,13,0][i]),l===3&&i===2?50:56,l===1?1.5:1.1,0,stick)}
  else if(k==='boots'){for(const X of[12,34]){pa(`M${X} 14H${X+13}V32Q${X+22} 33 ${X+22} 43H${X}Z`,lg(X,0,X+22,0,'#b5603a','#6b3520'));bx(X-1,12,15,6,3,'#ffd35c');bx(X,42,23,5,2,'#3a2a30');pa(`M${X+3} 48L${X+8} ${52+l*3}L${X+13} 48Z`,'#ff8a2a');pa(`M${X+5} 48L${X+8} ${50+l*2}L${X+11} 48Z`,'#ffe27a')}}
  else at(32,38,.72+l*.07,0,()=>{pa('M-24 8Q-30 -20 -12 -27H12Q28 -20 24 8Q20 21 0 21Q-20 21 -24 8Z',lg(-24,0,24,0,'#b9753a','#81492a'));at(-8,-27,.36,0,gem(G.blue));at(9,-26,.36,0,gem(G.pink));bx(-15,-28,30,6,3,'#5b3a26');bx(-9,-6,17,14,3,'#6b4527');bx(-9,-6,17,5,2,'#8d5e36')});g=old}
-function start(low){low=low===true&&!!save.deep;audio();newWorld(low);over=false;$('panel').hidden=true;$('acts').hidden=false;$('hud').hidden=false;hud();document.activeElement&&document.activeElement.blur();for(const k in keys)keys[k]=0;joy.on=false;tips=save.runs<2&&!low?0:9;say(low?'Crystal Caves. Pink crystals ring when you drill them.':tips?'Go down and fill that bag.':'Walk right, then push down to drill.',false,5);if(low)cam.x=H.x,cam.y=H.y-VH*.2}
+function start(low){low=low===2?(save.fire?2:0):low===true&&!!save.deep;audio();newWorld(low);over=false;$('panel').hidden=true;$('acts').hidden=false;$('hud').hidden=false;hud();document.activeElement&&document.activeElement.blur();for(const k in keys)keys[k]=0;joy.on=false;tips=save.runs<2&&!low?0:9;say(low===2?'The Furnace. Look before you dig: lava flows.':low?'Crystal Caves. Pink crystals ring when you drill them.':tips?'Go down and fill that bag.':'Walk right, then push down to drill.',false,5);if(low)cam.x=H.x,cam.y=H.y-VH*.2}
 let tips=0;function coach(){if(over||time<msgT)return;if(tips===0&&H.y>7*C){tips=1;say('Drill into shiny ore. Hold up to fly for a moment.',false,5)}else if(tips===1&&H.bag.length>=9){tips=2;say('Heavy bags slow you down. Deeper ore is worth more.',false,5)}else if(tips===2&&(load()>.6||H.air<H.airMax*.5)){tips=9;say('Time to think about leaving. The lift takes 15 seconds.',true,5)}}
 let msgT=0,airWarn=false;function say(t,hot,s=3){$('msg').textContent=t;$('msg').className='on'+(hot?' hot':'');msgT=time+s}
 
@@ -291,7 +346,7 @@ const clang=()=>{beep(880,.9,'sine',.16);beep(1318,.6,'sine',.09);beep(2217,.3,'
 
 /* ---------- drawing: baked sprites with outline and light ---------- */
 const cv=$('c'),main=cv.getContext('2d');g=main;let VW=1280,VH=800,Z=1,DPR=1,cam={x:HOLE,y:-60};
-const MC=[['#8b4fc0','#5a2a8c','#c79af0'],['#c8476a','#7d2146','#ff9fb0'],['#3f9c9a','#1f5f70','#a8f0dc'],['#4f8fe0','#26468f','#c9f0ff']];
+const MC=[['#8b4fc0','#5a2a8c','#c79af0'],['#c8476a','#7d2146','#ff9fb0'],['#3f9c9a','#1f5f70','#a8f0dc'],['#4f8fe0','#26468f','#c9f0ff'],['#e2673c','#8a2a1c','#ffd08a']];
 const SP={};
 function bake(key,s,fn,o={}){if(SP[key])return SP[key];const RR=o.R||90,k=2.4*s,w=Math.ceil(RR*2*k),h=Math.ceil(RR*2.5*k),c=mk(w,h),x=c.getContext('2d'),old=g;x.setTransform(k,0,0,k,w/2,RR*2.1*k);g=x;fn();
  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';const q=x.createLinearGradient(w*.6,h*.4,w*.4,h*.85);q.addColorStop(0,'rgba(255,240,190,.3)');q.addColorStop(.45,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(20,10,60,.36)');x.fillStyle=q;x.fillRect(0,0,w,h);
@@ -306,8 +361,8 @@ const nug=(c,h,v)=>()=>{const L=[[[-8,5,12],[9,7,10],[2,-9,11]],[[-10,-4,11],[6,
 const oreSpr=(k,v=0)=>bake('o'+k+v,.8,nug(...ORE[k].c,v),{R:32});
 
 /* ground is drawn once per chunk and redrawn only where it changes */
-const BANDS=[[0,34,['#8a5636','#6d3f30','#7d4b32','#9a6540']],[34,70,['#5d3a4a','#4b3050','#6a4356','#80546a']],[70,96,['#3a3264','#2a2654','#46407a','#5a5494']],[96,146,['#1f5570','#17415c','#2b6c88','#4b9ab4']],[146,999,['#4a2a70','#371f58','#643a92','#9160c0']]];
-const band=y=>BANDS.find(b=>y<b[1])[2];let PAT,BACK,BACK2;
+const BANDS=[[0,34,['#8a5636','#6d3f30','#7d4b32','#9a6540']],[34,70,['#5d3a4a','#4b3050','#6a4356','#80546a']],[70,96,['#3a3264','#2a2654','#46407a','#5a5494']],[96,146,['#1f5570','#17415c','#2b6c88','#4b9ab4']],[146,211,['#4a2a70','#371f58','#643a92','#9160c0']],[211,999,['#4a2a2c','#351d22','#613634','#8f5040']]];
+const band=y=>BANDS.find(b=>y<b[1])[2];let PAT,BACK,BACK2,BACK3;
 function pattern(base,c,d,n,a){const S=576,p=mk(S,S),x=p.getContext('2d'),old=g;g=x;x.fillStyle=base;x.fillRect(0,0,S,S);x.globalAlpha=a;
  for(let i=0;i<n;i++){const X=rr(0,S),Y=rr(0,S),r=rr(9,34),s0=sd;for(const ox of[-S,0,S])for(const oy of[-S,0,S]){if(X+ox<-50||X+ox>S+50||Y+oy<-50||Y+oy>S+50)continue;sd=s0;chunk(X+ox,Y+oy,r,c,d)}}
  for(let i=0;i<n*4;i++)el(rr(4,S-4),rr(4,S-4),rr(1,3.4),rr(1,2.6),i%2?d:'#0005');x.globalAlpha=1;g=old;return p}
@@ -315,19 +370,28 @@ const hs=(x,y,k)=>{const n=Math.sin(x*127.1+y*311.7+k*74.7)*43758.5453;return n-
 function chunkAt(cx,cy){const key=cx+','+cy;let c=chunks[key];if(c&&!c.dirty)return c;const S=CH*C,K=1.5;if(!c){c=chunks[key]={cv:mk(S*K,S*K)}}c.dirty=false;const x=c.cv.getContext('2d'),old=g;g=x;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,S*K,S*K);x.setTransform(K,0,0,K,-cx*S*K,-cy*S*K);const X0=cx*S,Y0=cy*S;
  for(const[i,b]of BANDS.entries()){const y0=b[0]*C;if(y0>Y0+S+40)continue;const p=new Path2D();p.moveTo(X0-20,Y0+S+20);for(let a=X0-32;a<=X0+S+32;a+=16)p.lineTo(a,i?y0+Math.sin(a*.013+i*2)*16+hs(a,i,1)*8:-5);p.lineTo(X0+S+32,Y0+S+20);p.closePath();if(i){x.strokeStyle='#00000045';x.lineWidth=7;x.stroke(p)}x.fillStyle=PAT[i];x.fill(p)}
  const x0=cx*CH-2,y0=cy*CH-2,x1=x0+CH+4,y1=y0+CH+4;
- for(let b=y0;b<y1;b++)for(let a=x0;a<x1;a++)if(b>=0&&b<GH&&a>=0&&a<GW){const t=T[id(a,b)];if(t===2){sd=a*97+b*31+5;chunk(a*C+16,b*C+16,24,'#4c4754','#8b8794')}else if(t===SING){sd=a*41+b*13+9;chunk(a*C+16,b*C+16,24,'#7a2f86','#a748b0');const p=bake('sing',.62,gem(G.pink),{R:46});x.save();x.translate(a*C+16,b*C+17);x.rotate(hs(a,b,3)*2.2);x.drawImage(p.c,-p.w/2,-p.ay+13,p.w,p.h);x.restore()}else if(t===GATE||t===SEAL){const q=t===SEAL;sd=a*61+b*23+3;chunk(a*C+16,b*C+16,25,q?'#a83a8c':'#2a8fb0',(a+b)%2?(q?'#f08ad0':'#7fe0f0'):q?'#ffc4ec':'#b8f4ff')}else if(t===BED){sd=a*53+b*17+3;chunk(a*C+16,b*C+16,25,'#1c1838','#2f2b5a')}}
+ for(let b=y0;b<y1;b++)for(let a=x0;a<x1;a++)if(b>=0&&b<GH&&a>=0&&a<GW){const t=T[id(a,b)];if(t===2){sd=a*97+b*31+5;chunk(a*C+16,b*C+16,24,...(b>=L3?['#2a2428','#5c5258']:['#4c4754','#8b8794']))}else if(t===SING){sd=a*41+b*13+9;chunk(a*C+16,b*C+16,24,'#7a2f86','#a748b0');const p=bake('sing',.62,gem(G.pink),{R:46});x.save();x.translate(a*C+16,b*C+17);x.rotate(hs(a,b,3)*2.2);x.drawImage(p.c,-p.w/2,-p.ay+13,p.w,p.h);x.restore()}else if(t===GATE||t===SEAL){const q=t===SEAL;sd=a*61+b*23+3;chunk(a*C+16,b*C+16,25,q?'#a83a8c':'#2a8fb0',(a+b)%2?(q?'#f08ad0':'#7fe0f0'):q?'#ffc4ec':'#b8f4ff')}else if(t===PLUG){sd=a*61+b*23+3;chunk(a*C+16,b*C+16,25,'#a8391c',(a+b)%2?'#ff9a3c':'#ffd070')}else if(t===BED){sd=a*53+b*17+3;chunk(a*C+16,b*C+16,25,...(b>=L3-5?['#24141a','#432630']:['#1c1838','#2f2b5a']))}}
  const nx=(a,b)=>[a*C+hs(a,b,1)*9,b*C+hs(a,b,2)*(solid(a,b)&&solid(a-1,b)?3:9)],hm=(a,b)=>[a*C+16+hs(a,b,3)*8,b*C+hs(a,b,4)*(solid(a,b)?3:9)],vm=(a,b)=>[a*C+hs(a,b,5)*9,b*C+16+hs(a,b,6)*8];
  const P=new Path2D();let any=false;for(let b=y0;b<y1;b++)for(let a=x0;a<x1;a++)if(b>=0&&!solid(a,b)){any=true;const q=[nx(a,b),hm(a,b),nx(a+1,b),vm(a+1,b),nx(a+1,b+1),hm(a,b+1),nx(a,b+1),vm(a,b)];if(b===0)for(const v of[q[0],q[1],q[2]])v[1]=-60;P.moveTo(...q[0]);for(const v of q)P.lineTo(...v);P.closePath()}
  const ores=f=>{for(let b=y0;b<y1;b++)for(let a=x0;a<x1;a++)if(b>=0&&b<GH&&a>=0&&a<GW&&OR[id(a,b)]&&T[id(a,b)])f(a,b)};
  x.lineJoin='round';if(any){x.strokeStyle='rgba(0,0,0,.26)';x.lineWidth=40;x.stroke(P)}
  ores((a,b)=>{const p=oreSpr(OR[id(a,b)],Math.floor((hs(a,b,7)+.5)*2.99)),r=hs(a,b,8)*1.2;x.save();x.translate(a*C+16+hs(a,b,9)*9,b*C+16+hs(a,b,10)*9);x.rotate(r);x.drawImage(p.c,-p.w/2,-p.ay,p.w,p.h);x.restore()});
- if(any){x.save();x.translate(0,2.5);x.strokeStyle=cy*CH<34?'#c98a52':cy*CH<66?'#a86f72':cy*CH<L1?'#7f8fdc':cy*CH<144?'#6fd6e8':'#e58ae0';x.lineWidth=13;x.stroke(P);x.restore();x.strokeStyle='#1d1020';x.lineWidth=5;x.stroke(P);
-  const bk=cy*CH<L1?BACK:BACK2;x.fillStyle=bk;x.fill(P);x.strokeStyle=bk;x.lineWidth=1.6;x.stroke(P);x.save();x.clip(P);
+ if(any){x.save();x.translate(0,2.5);x.strokeStyle=cy*CH<34?'#c98a52':cy*CH<66?'#a86f72':cy*CH<L1?'#7f8fdc':cy*CH<144?'#6fd6e8':cy*CH<L3?'#e58ae0':'#f0915a';x.lineWidth=13;x.stroke(P);x.restore();x.strokeStyle='#1d1020';x.lineWidth=5;x.stroke(P);
+  const bk=cy*CH<L1?BACK:cy*CH<L3?BACK2:BACK3;x.fillStyle=bk;x.fill(P);x.strokeStyle=bk;x.lineWidth=1.6;x.stroke(P);x.save();x.clip(P);
   for(let b=y0;b<y1;b++)for(let a=x0;a<x1;a++)if(!solid(a,b)&&b>=0){const X=a*C,Y=b*C,sh=(X,Y,w,h,a0,a1,a2,a3,al)=>{x.fillStyle=lg(a0,a1,a2,a3,`rgba(8,4,20,${al})`,'rgba(8,4,20,0)');x.fillRect(X,Y,w,h)};if(solid(a,b-1))sh(X,Y-8,C,46,0,Y-2,0,Y+36,.8);if(solid(a-1,b))sh(X-8,Y,30,C,X-2,0,X+20,0,.6);if(solid(a+1,b))sh(X+C-22,Y,30,C,X+C+2,0,X+C-20,0,.6)}
-  if(cy*CH>=L1)for(let b=y0;b<y1;b++)for(let a=x0;a<x1;a++)if(b>L1+2&&!solid(a,b)&&solid(a,b-1)&&hs(a,b,12)>.12){const c=['blue','pink','green'][Math.floor((hs(a,b,13)+.5)*2.99)],p=bake('hang'+c,.62,gem(G[c]),{R:46}),k=.7+hs(a,b,14)*.6;x.save();x.globalAlpha=.8;x.translate(a*C+16,b*C-3);x.scale(k,-k);x.drawImage(p.c,-p.w/2,-p.ay,p.w,p.h);x.restore()}
+  if(cy*CH>=L3)for(let b=y0;b<y1;b++)for(let a=x0;a<x1;a++)if(b>L3&&!solid(a,b)&&!LV[id(a,b)]&&solid(a,b-1)&&hs(a,b,12)>0){const h=14+(hs(a,b,14)+.5)*24,X=a*C+16+hs(a,b,13)*12;pa(`M${X-9} ${b*C-3}L${X+hs(a,b,15)*6} ${b*C+h}L${X+9} ${b*C-3}Z`,lg(0,b*C,0,b*C+h,'#6a3a34','#ff8a3c'))}
+  if(cy*CH>=L1&&cy*CH<L3)for(let b=y0;b<y1;b++)for(let a=x0;a<x1;a++)if(b>L1+2&&!solid(a,b)&&solid(a,b-1)&&hs(a,b,12)>.12){const c=['blue','pink','green'][Math.floor((hs(a,b,13)+.5)*2.99)],p=bake('hang'+c,.62,gem(G[c]),{R:46}),k=.7+hs(a,b,14)*.6;x.save();x.globalAlpha=.8;x.translate(a*C+16,b*C-3);x.scale(k,-k);x.drawImage(p.c,-p.w/2,-p.ay,p.w,p.h);x.restore()}
   x.restore()}
  g=old;return c}
 
+// lava is drawn fresh every frame: a filled shape with a rippling top
+function drawLava(a0,a1,b0,b1,lights){const P=new Path2D(),top=new Path2D();let any=false,n=0;for(let b=b0;b<b1;b++)for(let a=a0;a<a1;a++){const i=id(a,b),v=LV[i];if(!v)continue;any=true;const X=a*C,Y=b*C,up=LV[i-GW]>0,fall=!T[i+GW]&&LV[i+GW]<8,l=T[i-1]?5:0,q=T[i+1]?5:0;
+  if(fall&&v<8){P.rect(X+6,Y-1,C-12,C+2)}else if(up)P.rect(X-l,Y-1,C+l+q+.5,C+(T[i+GW]?5:1));
+  else{const near=j=>T[j]||LV[j-GW]?v:LV[j]?(v+LV[j])/2:v*.35,h=v/8*(C-3),hl=near(i-1)/8*(C-3),hr=near(i+1)/8*(C-3),w=x=>Y+C-(x<=X?hl:x>=X+C?hr:h)+(calm?0:Math.sin(x*.07+time*2.4)*2+Math.sin(x*.031-time*1.7)*1.6),x1=X+C+q+.5;P.moveTo(X-l,Y+C+(T[i+GW]?5:1));P.lineTo(X-l,w(X-l));P.lineTo(X+C/2,w(X+C/2));P.lineTo(x1,w(x1));P.lineTo(x1,Y+C+(T[i+GW]?5:1));P.closePath();if(!T[i-GW]||v<7){top.moveTo(X-l,w(X-l));top.lineTo(X+C/2,w(X+C/2));top.lineTo(x1,w(x1))}
+   if(!calm&&R()<.004)fx.push({x:X+R()*C,y:Y+C-h,vx:(R()-.5)*30,vy:-60-R()*90,l:.6,r:2+R()*3,c:'#ffb53c',g:200})}
+  if((a+b*2)%3===0&&n++<46)lights.push([X+C/2,Y+C/2,92,.9,'255,120,40',.3])}
+ if(!any)return;g.save();g.globalAlpha=.93;g.fillStyle='#e8481a';g.fill(P);g.clip(P);g.globalAlpha=.55;for(let b=b0;b<b1;b++)for(let a=a0;a<a1;a++)if(LV[id(a,b)]&&(a*7+b*5)%4===0){const t=time*.7+a*1.7+b;el(a*C+16+Math.sin(t)*9,b*C+18+Math.cos(t*1.3)*6,15,7,'#ff8a2a');el(a*C+13+Math.sin(t)*9,b*C+16+Math.cos(t*1.3)*6,7,3,'#ffd35c')}g.restore();
+ g.lineCap='round';g.strokeStyle='#ffe27a';g.lineWidth=4;g.stroke(top)}
 let LM=mk(8,8),skyC;
 function sky(){skyC=mk(1600,700);const old=g;g=skyC.getContext('2d');sd=11;g.fillStyle=lg(0,0,0,640,'#4b3f7d','#b8628a','#ff9d6c','#ffd98e');g.fillRect(0,0,1600,700);g.globalCompositeOperation='screen';g.fillStyle=rg(1080,500,380,'#ffcf7a','#ffcf7a00');g.fillRect(700,120,760,580);g.globalCompositeOperation='source-over';el(1080,505,58,58,'#fff0b8');
  for(let i=0;i<9;i++){const x=rr(0,1600),y=rr(80,320);for(let j=0;j<4;j++)el(x+j*38,y+rr(-5,5),rr(38,66),rr(7,13),'#ffd9b040')}
@@ -338,6 +402,7 @@ const stick=()=>{for(const x of[-7,0,7])bx(x-3.5,-22,7,22,2,'#d6342a');bx(-12,-1
 
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const w=innerWidth,h=innerHeight;cv.width=w*DPR;cv.height=h*DPR;Z=Math.max(h/640,w/1150);if(w<h)Z=w/440;VW=w/Z;VH=h/Z}
 function draw(){
+ if(R()<.02){const cy=cam.y/C/CH,cx=cam.x/C/CH;for(const k in chunks){const[a,b]=k.split(',');if(Math.abs(b-cy)>5||Math.abs(a-cx)>6)delete chunks[k]}}
  const tx_=cl(H.x,VW/2+C,Math.max(VW/2+C,GW*C-VW/2+Math.min(190,VW*.2))),ty=Math.min(H.y-30+(over&&!H.dead&&H.y<=0?-VH*.12:0),GH*C-VH/2+130);cam.x+=(tx_-cam.x)*.14;cam.y+=(ty-cam.y)*(lift&&lift.st==='up'?.35:.14);
  const sk=calm?0:shake*14,ox=cam.x-VW/2+(R()-.5)*sk,oy=cam.y-VH/2+(R()-.5)*sk,k=Z*DPR;g=main;g.setTransform(k,0,0,k,-ox*k,-oy*k);
  if(oy<0){const s=Math.max(VW/1600,.85),w=1600*s,h=700*s;g.fillStyle='#4b3f7d';g.fillRect(ox,oy,VW,VH);g.drawImage(skyC,ox-(w-VW)*cl(cam.x/(GW*C),0,1),8-h-(cam.y+60)*.0,w,h)}else{g.fillStyle='#120a18';g.fillRect(ox,oy,VW,VH)}
@@ -357,18 +422,23 @@ function draw(){
   else if(m.k==='shard'){bake('shard',.86,shardback,{white:1,R:70});const j=m.wind>0?(R()-.5)*6:0,b=Math.sin(m.t*(m.dash>0?30:9))*.05;spr(SP['shard'+w],m.x+j,m.y+1,m.face,m.dash>0?m.face*.1:m.stun>0?Math.sin(m.t*20)*.08:0,1+b,1-b)}
   else if(m.k==='mimic'&&!m.awake){spr(bake('gempink',1,gem(G.pink),{R:46}),m.x,m.y+2,1,Math.sin(m.t*2.2)>.93?Math.sin(m.t*50)*.07:0,.95,.95);lights.push([m.x,m.y-16,74,.75,GEMS.pink.l,.3]);continue}
   else if(m.k==='mimic'){bake('mimic',.86,mimic,{white:1,R:60});const b=Math.sin(m.t*16)*.08;spr(SP['mimic'+w],m.x,m.y+1,m.face,0,1+b,1-b)}
+  else if(m.k==='cinder'){const f=m.fuse>0,hot=f&&Math.floor(m.t*16)%2;bake('cinder',.8,cinderArt(false),{white:1,R:60});bake('cinderH',.8,cinderArt(true),{white:1,R:60});const k=f?1.12+Math.sin(m.t*40)*.06:1,b=Math.sin(m.t*20)*.06;spr(SP[(hot?'cinderH':'cinder')+w],m.x,m.y+1,m.face,0,k+b,k-b);lights.push([m.x,m.y-16,f?120:64,.8,'255,150,60',f?.5:.25])}
+  else if(m.k==='fin'){bake('fin',.95,finArt,{white:1,R:60});const a=m.leap||m.vy>120?Math.atan2(m.vy,Math.abs(m.vx)+60):Math.sin(m.t*4)*.08;spr(SP['fin'+w],m.x,m.y-2,m.leap&&m.vx?Math.sign(m.vx):m.face,(m.leap&&m.vx?Math.sign(m.vx):m.face)*a);lights.push([m.x,m.y-12,80,.8,'255,140,60',.25])}
+  else if(m.k==='smelt'){bake('smelt',.92,smeltArt,{white:1,R:80});const j=m.wind>0?(R()-.5)*4:0,b=Math.sin(m.t*6)*.025;spr(SP['smelt'+w],m.x+j,m.y+1,m.face,0,1+b,1-b);lights.push([m.x+m.face*8,m.y-24,m.wind>0?130:90,.85,'255,140,50',m.wind>0?.5:.25]);if(R()<.08)fx.push({x:m.x-m.face*10,y:m.y-76,vx:(R()-.5)*20,vy:-50,l:.7,r:4+R()*4,c:'#5a4c50',g:-30})}
   else{const p=grubSpr(m.c,m.big);const b=Math.sin(m.t*(m.awake?13:4))*.05;spr(w?SP['g'+m.c+m.big+'!']:p,m.x,m.y+1,m.face,0,1+b,1-b)}
-  if(m.hp<m.max){const y=m.y-(m.big?66:m.k==='shard'?68:m.k==='spit'?46:46);bx(m.x-18,y,36,6,3,'#1b1210');bx(m.x-17,y+1,34*cl(m.hp/m.max,0,1),4,2,'#e8513a')}if(m.awake)lights.push([m.x,m.y-16,62,.45,'255,120,150',.06])}
- for(const b of shots){g.save();g.translate(b.x,b.y);g.rotate(Math.atan2(b.vy,b.vx));pa('M13 0L0 6L-11 0L0 -6Z','#1d1020');pa('M10 0L0 4L-8 0L0 -4Z','#ffb0f0');g.restore();lights.push([b.x,b.y,46,.8,'255,150,235',.4])}
+  if(m.hp<m.max){const y=m.y-(m.big?66:m.k==='shard'?68:m.k==='smelt'?92:m.k==='spit'?46:46);bx(m.x-18,y,36,6,3,'#1b1210');bx(m.x-17,y+1,34*cl(m.hp/m.max,0,1),4,2,'#e8513a')}if(m.awake)lights.push([m.x,m.y-16,62,.45,'255,120,150',.06])}
+ for(const b of shots){if(b.lava){el(b.x,b.y,11,11,'#1d1020');el(b.x,b.y,9,9,'#ff6a1e');el(b.x-2,b.y-2,5,5,'#ffe27a');lights.push([b.x,b.y,80,.9,'255,140,50',.5]);continue}g.save();g.translate(b.x,b.y);g.rotate(Math.atan2(b.vy,b.vx));pa('M13 0L0 6L-11 0L0 -6Z','#1d1020');pa('M10 0L0 4L-8 0L0 -4Z','#ffb0f0');g.restore();lights.push([b.x,b.y,46,.8,'255,150,235',.4])}
  for(const h of haz)if(h.k==='drop'){spr(bake('drop',.8,gem(G.pink),{R:46}),h.x+(h.w>0?(R()-.5)*3:0),h.y-4,1,Math.PI);lights.push([h.x,h.y+16,60,.8,'255,140,220',.35]);if(h.w>0){g.globalAlpha=.35+.25*Math.sin(time*24);g.fillStyle='#ff5a6a';g.fillRect(h.x-16,HALL.y1*C-5,32,5);g.globalAlpha=1}}else{pa(`M${h.x-20} ${h.y}Q${h.x-h.d*6} ${h.y-16} ${h.x+h.d*8} ${h.y-34}Q${h.x+h.d*20} ${h.y-14} ${h.x+22} ${h.y}Z`,'#f7b4ec');lights.push([h.x,h.y-12,70,.8,'255,140,230',.35])}
  for(const b of bombs){spr(bake('tnt',1,stick,{R:34}),b.x,b.y,1,b.t*3);lights.push([b.x,b.y-14,80,.8,'255,170,80',.4])}
- if(oy+VH>L1*C)for(let b=Math.max(L1,Math.floor(oy/C));b<Math.min(GH,(oy+VH)/C);b++)for(let a=Math.max(0,Math.floor(ox/C));a<Math.min(GW,(ox+VW)/C);a++)if((T[id(a,b)]===SING&&(a+b)%2===0)||(T[id(a,b)]===SEAL&&(a+b)%3===0))lights.push([a*C+16,b*C+16,58,.6,'255,110,210',.2]);
+ if(oy+VH>L1*C)for(let b=Math.max(L1,Math.floor(oy/C));b<Math.min(GH,(oy+VH)/C);b++)for(let a=Math.max(0,Math.floor(ox/C));a<Math.min(GW,(ox+VW)/C);a++)if((T[id(a,b)]===SING&&(a+b)%2===0)||(T[id(a,b)]===SEAL&&(a+b)%3===0))lights.push([a*C+16,b*C+16,58,.6,'255,110,210',.2]);else if(T[id(a,b)]===PLUG&&(a+b)%2===0)lights.push([a*C+16,b*C+16,70,.7,'255,130,50',king.dead?.45:.12]);
  for(const u of guns)if(vis(u.x,u.y)){spr(bake('gbase',.95,()=>turretArt(1,false),{R:50}),u.x,u.y+1);if(u.fl>0){g.globalAlpha=.8;ln(`M${u.x+Math.cos(u.ang)*u.f*30} ${u.y-32+Math.sin(u.ang)*30}L${u.sx} ${u.sy}`,'#fff3b0',2.5);g.globalAlpha=1;lights.push([u.x+u.f*30,u.y-32,80,.8,'255,220,130',.35])}const L=save.up.turret>1?2:1;spr(bake('ghead'+L,.95,()=>gunHead(L,0,0),{R:44}),u.x,u.y-32,u.f,u.f*u.ang);lights.push([u.x,u.y-30,85,.7,'255,207,112',.12])}
  if(!(lift&&lift.st==='up'))for(const m of moles)if(vis(m.x,m.y)&&!over){const b=m.run?Math.sin(time*22+m.i)*.06:0;spr(bake('mole',.8,moleArt,{R:44}),m.x,m.y+1,m.face,0,1+b,1-b);if(m.has)spr(bake('mh'+m.has.n,.5,nug(...m.has.c,0),{R:32}),m.x,m.y-36);lights.push([m.x,m.y-14,62,.75,'255,240,170',.14])}
  // hero
+ const dl=()=>{if(oy+VH<(L3-1)*C)return;const a0=Math.max(1,Math.floor(ox/C)-1),a1=Math.min(GW-1,Math.ceil((ox+VW)/C)+1),b0=Math.max(L3-1,Math.floor(oy/C)-1),b1=Math.min(GH-2,Math.ceil((oy+VH)/C)+1);drawLava(a0,a1,b0,b1,lights)};
  if(!H.dead){const bl=Math.ceil(load()*5),leg=!H.ground?1:Math.abs(H.vx)>25?1+Math.floor(H.walk/17)%2:0,p=heroSpr(bl,leg),q=H.hurt>0&&Math.floor(time*18)%2?SP['h'+bl+leg+'!']:p;
   let ang=Math.atan2(H.ay,Math.abs(H.ax)||(H.ay?0:1)),f=H.face;if(H.foe){f=H.foe.x>=H.x?1:-1;ang=Math.atan2(mid(H.foe)-(H.y-26),Math.abs(H.foe.x-H.x)+6)}H.show=ang;H.sf=f;
   const bob=H.ground&&Math.abs(H.vx)>25?Math.abs(Math.sin(H.walk/11))*2.5:0,jt=H.drilling?(R()-.5)*2:0;spr(q,H.x+jt,H.y+1-bob,f);spr(drillSpr(Math.floor(H.drill)%3),H.x+f*13+Math.cos(ang)*f*6+jt,H.y-21-bob+Math.sin(ang)*6,f,f*ang);if(save.boss)spr(bake('crown',.42,crownArt,{R:44}),H.x+jt+f*1,H.y-57-bob,f)}
+ dl();
  if(lift&&vis(lift.x,lift.y,200)){spr(bake('cage',.8,cage(),{R:84}),lift.x,lift.y-5);lights.push([lift.x,lift.y-90,240,1,'255,207,112',.32])}
  for(const p of fx){g.globalAlpha=cl(p.l*3,0,1);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}g.globalAlpha=1;
  // darkness with holes cut by every light
@@ -388,7 +458,7 @@ function draw(){
  const red=over?0:Math.max(H.hurt>.3?.3:0,H.air<12?.25+.2*Math.sin(time*7):0,H.hp<30?.17:0);if(red>0){const z=g.createRadialGradient(cam.x,cam.y,VH*.35,cam.x,cam.y,Math.hypot(VW,VH)*.55);z.addColorStop(0,'rgba(190,20,30,0)');z.addColorStop(1,`rgba(190,20,30,${red})`);g.fillStyle=z;g.fillRect(ox,oy,VW,VH)}
  if(joy.on){g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=.4;el(joy.ox,joy.oy,54,54,'#2b1b33');el(joy.ox+joy.x*36,joy.oy+joy.y*36,24,24,'#ffe2a0');g.globalAlpha=1}}
 const set=(i,p,t,low)=>{const e=$(i);e.querySelector('i').style.width=cl(p,0,1)*100+'%';e.querySelectorAll('span')[1].textContent=t;e.className=low?'low':''};
-function hud(){const d=Math.max(0,Math.round(H.y/C*M_PER));$('depth').textContent=d+' m';$('place').textContent=d<2?'Surface':inHall()?"King's Hall":H.y>L1*C?'Crystal Caves':'Old Roots';$('worth').textContent=num(worth());set('air',H.air/H.airMax,Math.ceil(H.air)+' s',H.air<25);set('hp',H.hp/H.hpMax,Math.max(0,Math.ceil(H.hp)),H.hp<35);set('bag',load(),H.bag.length+' of '+cap(),false);
+function hud(){const d=Math.max(0,Math.round(H.y/C*M_PER));$('depth').textContent=d+' m';$('place').textContent=d<2?'Surface':inFire()?'The Furnace':inHall()?"King's Hall":H.y>L1*C?'Crystal Caves':'Old Roots';$('worth').textContent=num(worth());set('air',H.air/H.airMax,Math.ceil(H.air)+' s',H.air<25);set('hp',H.hp/H.hpMax,Math.max(0,Math.ceil(H.hp)),H.hp<35);set('bag',load(),H.bag.length+' of '+cap(),false);
  {const k=king&&king.awake&&!king.dead&&!over;$('boss').hidden=!k;document.body.classList.toggle('fight',!!k);if(k)$('boss').querySelector('i').style.width=cl(king.hp/king.max,0,1)*100+'%'}
  $('tn').textContent=H.tnt?H.tnt+' left':'none left';$('tnt').disabled=!H.tnt;$('bell').disabled=!!lift||H.y<7*C;$('bell').innerHTML=lift&&lift.st!=='gone'?(lift.st==='down'?'Hold<br>out!':'Get<br>in!'):'Ring bell';
  if(H.air<25&&!airWarn){airWarn=true;if(!lift)say('Air is running low!',true)}else if(H.air>30)airWarn=false;if(time>msgT)$('msg').classList.remove('on');coach()}
@@ -403,7 +473,7 @@ for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.point
 $('tnt').onclick=()=>{throwTnt();$('tnt').blur()};$('bell').onclick=()=>{ring();$('bell').blur()};$('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'Sound off':'Sound on';$('mute').blur();if(mute)noise(0)};
 const mq=matchMedia('(prefers-reduced-motion: reduce)');let calm=mq.matches;mq.addEventListener('change',()=>calm=mq.matches);
 addEventListener('resize',resize);
-sd=7;PAT=BANDS.map(b=>main.createPattern(pattern(b[2][1],b[2][2],b[2][3],150,.75),'repeat'));{const p=pattern('#2c1f33','#3b2b42','#46344d',90,.55);BACK=main.createPattern(p,'repeat');BACK2=main.createPattern(pattern('#1c2348','#29336a','#36448a',90,.6),'repeat')}
+sd=7;PAT=BANDS.map(b=>main.createPattern(pattern(b[2][1],b[2][2],b[2][3],150,.75),'repeat'));{const p=pattern('#2c1f33','#3b2b42','#46344d',90,.55);BACK=main.createPattern(p,'repeat');BACK3=main.createPattern(pattern('#2a1418','#3c1c1e','#522622',90,.6),'repeat');BACK2=main.createPattern(pattern('#1c2348','#29336a','#36448a',90,.6),'repeat')}
 sky();newWorld();resize();
 show('Dig Deeper',save.runs?`<p>Deepest so far: <b>${save.best} m</b>${save.boss?`. King Geode beaten: <b>${save.boss}</b>`:''}</p>`:`<p>Fill your bag, then get out alive.</p><div class="how"><b>Move</b><span>Arrow keys or WASD, or drag anywhere. Push into rock to drill it.</span><b>Fly</b><span>Hold up. It recharges when you land.</span><b>Bell</b><span>Tap the button or press E. The lift takes 15 seconds, and monsters hear it too.</span><b>TNT</b><span>Tap the button or press Space. You fight on your own when monsters are close.</span></div>`,'Go down');
 let last=0,acc=0;function loop(t){requestAnimationFrame(loop);if(window.HOLD)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;acc+=dt;while(acc>=1/60){step(1/60);acc-=1/60}draw();if(!$('hud').hidden)hud();noise(!over&&H.drilling?.16:0)}requestAnimationFrame(loop);

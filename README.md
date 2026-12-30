@@ -18,6 +18,7 @@ Open `index.html` in a browser. There is nothing to install. Your gold and gear 
 - **Old Roots**, 0 to 160 m
 - **Crystal Caves**, 160 to 320 m. You need the Sapphire bit to get in.
 - **King Geode**, the boss under the caves. His armor turns drills away, so make him charge into a wall or crack it with TNT.
+- **The Furnace**, 360 to 520 m. Beat King Geode to open the way down. Lava flows into any tunnel you dig, burns you, and burns most monsters too.
 - A shop with drills, air tanks, bags and six kinds of special gear
 
 ## Change it
@@ -30,7 +31,7 @@ python3 build.py
 
 | File | What it holds |
 |---|---|
-| `src/game.js` | The game: world, monsters, boss, shop, drawing, controls |
+| `src/game.js` | The game: world, lava, monsters, boss, shop, drawing, controls |
 | `src/head.html` | Page layout and styles |
 | `src/engine.js`, `src/cave.js` | Character and object art |
 
