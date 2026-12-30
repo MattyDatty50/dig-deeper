@@ -5,6 +5,36 @@ service cloud.firestore {
     function goodName(n) { return n is string && n.size() >= 2 && n.size() <= 16; }
     function count(n, top) { return n is int && n >= 0 && n <= top; }
 
+    // Admins are added by hand in the Firebase console. The game can never add one
+    function admin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    // Banned players can't post scores, and renamed players must keep the new name
+    function allowed(uid) {
+      return !exists(/databases/$(database)/documents/mods/$(uid))
+        || (get(/databases/$(database)/documents/mods/$(uid)).data.ban == false
+          && get(/databases/$(database)/documents/mods/$(uid)).data.name == request.resource.data.name);
+    }
+
+    match /admins/{uid} {
+      allow get: if mine(uid);
+      allow update: if mine(uid) && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code is string && request.resource.data.code.matches('[a-z0-9-]{3,24}');
+    }
+    match /mods/{uid} {
+      allow get: if mine(uid) || admin();
+      allow list, delete: if admin();
+      allow create, update: if admin() && uid != request.auth.uid
+        && request.resource.data.keys().hasOnly(['ban', 'name', 'was']) && request.resource.data.keys().hasAll(['ban', 'name', 'was'])
+        && request.resource.data.ban is bool && request.resource.data.was is string
+        && (request.resource.data.ban || goodName(request.resource.data.name));
+    }
+    // Codes: you can look one up if you know it, but only an admin can list or change them
+    match /codes/{code} {
+      allow get: if true;
+      allow list, delete: if admin();
+      allow create, update: if admin() && code.matches('[a-z0-9-]{3,24}')
+        && request.resource.data.keys().hasOnly(['gold']) && count(request.resource.data.gold, 100000);
+    }
+
     // Full saves: only the player who owns one can see or change it
     match /saves/{uid} {
       allow get, delete: if mine(uid);
@@ -20,8 +50,11 @@ service cloud.firestore {
     // Leaderboard: anyone can read it, players can only write their own row, and only possible scores
     match /board/{uid} {
       allow read: if true;
-      allow delete: if mine(uid);
-      allow create, update: if mine(uid)
+      allow delete: if mine(uid) || admin();
+      // an admin can change a nickname, and nothing else
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && goodName(request.resource.data.name);
+      allow create, update: if mine(uid) && allowed(uid)
         && request.resource.data.keys().hasOnly(['name', 'deep', 'haul', 'earned', 'wins', 'runs', 'at'])
         && request.resource.data.keys().hasAll(['name', 'deep', 'haul', 'earned', 'wins', 'runs', 'at'])
         && goodName(request.resource.data.name)

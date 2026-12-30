@@ -40,6 +40,7 @@ python3 build.py
 | `src/game.js` | The game: world, lava, monsters, boss, shop, drawing, controls |
 | `src/head.html` | Page layout and styles |
 | `src/online.js` | Nickname and Google sign-in, online saves, leaderboard |
+| `src/room.js` | Codes, admin tools and the practice save |
 | `src/firebase.js` | Your Firebase config. `null` keeps everything online switched off |
 | `firestore.rules` | Who can read and write what, and which scores are possible |
 | `src/engine.js`, `src/cave.js` | Character and object art |
@@ -50,6 +51,10 @@ python3 build.py
 2. In Authentication, turn on the **Anonymous** and **Google** sign-in methods. Under Settings, Authorized domains, add the address the game is hosted on.
 3. In Firestore Database, create a database in production mode, then paste `firestore.rules` into the Rules tab and publish it.
 4. In Project settings, add a web app and copy its `firebaseConfig` into `src/firebase.js`, then run `python3 build.py`.
+
+### Admins
+
+In Firestore, add a document to `admins` whose ID is the player's User UID (Authentication, Users) with one empty string field called `code`. The rules check this list, so the game's own code can't grant access. After changing `firestore.rules`, paste it into the Rules tab again.
 
 ## Test it
 
