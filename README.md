@@ -4,7 +4,7 @@ A side-view cave digging game that runs in the browser. Drill for ore, watch you
 
 ## Play
 
-Open `index.html` in a browser. There is nothing to install. Your gold and gear are saved in that browser.
+**[Play it in your browser](https://mattydatty50.github.io/dig-deeper/)**, or open `index.html` from a copy of this repo. There is nothing to install. Your gold and gear are saved in that browser.
 
 | | |
 |---|---|
