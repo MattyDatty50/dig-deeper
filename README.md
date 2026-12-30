@@ -25,6 +25,10 @@ A side-view cave digging game that runs in the browser. Drill for ore, watch you
 - **King Geode**, the boss under the caves. His armor turns drills away, so make him charge into a wall or crack it with TNT.
 - **The Furnace**, 360 to 520 m. Beat King Geode to open the way down. Lava flows into any tunnel you dig, burns you, and burns most monsters too.
 - **Queen Scoria**, the boss under the Furnace. She is too hot to drill, so burst a water pod over her when she comes up. That turns her to stone for a few seconds.
+- **Things to find**: every layer hides chests, a ruin with a relic, and a lost miner. Bring miners home and they move into the camp and help you. Relics go in the display case.
+- **Big jobs**: five hard, one-time jobs on the board that pay well and unlock a look
+- **Looks**: 13 drill paints, headlamps and pets that can't be bought. Some need secret words, pieced together from clues in the game.
+- **Daily dig**: the same map and gear for everyone, one scored try a day, and its own leaderboard
 - A shop with drills, air tanks, bags and six kinds of special gear
 
 ## Change it
@@ -41,6 +45,9 @@ python3 build.py
 | `src/head.html` | Page layout and styles |
 | `src/online.js` | Nickname and Google sign-in, online saves, leaderboard |
 | `src/room.js` | Codes, admin tools and the practice save |
+| `src/finds.js` | Chests, ruins, relics, lost miners and the camp |
+| `src/looks.js` | Looks, clues, the notebook and big jobs |
+| `src/daily.js` | The daily dig |
 | `src/firebase.js` | Your Firebase config. `null` keeps everything online switched off |
 | `firestore.rules` | Who can read and write what, and which scores are possible |
 | `src/engine.js`, `src/cave.js` | Character and object art |

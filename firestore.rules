@@ -32,7 +32,23 @@ service cloud.firestore {
       allow get: if true;
       allow list, delete: if admin();
       allow create, update: if admin() && code.matches('[a-z0-9-]{3,24}')
-        && request.resource.data.keys().hasOnly(['gold']) && count(request.resource.data.gold, 100000);
+        && request.resource.data.keys().hasOnly(['gold', 'look']) && count(request.resource.data.gold, 100000)
+        && request.resource.data.get('look', '') is string && request.resource.data.get('look', '').size() < 20;
+    }
+
+    // Daily dig: one score per player per day. No updates, so the first score stands
+    match /daily/{day}/scores/{uid} {
+      function today() { return int(request.time.toMillis() / 86400000); }
+      allow read: if true;
+      allow delete: if mine(uid) || admin();
+      allow create: if mine(uid) && allowed(uid)
+        && request.resource.data.keys().hasOnly(['name', 'gold', 'day', 'at'])
+        && request.resource.data.keys().hasAll(['name', 'gold', 'day', 'at'])
+        && goodName(request.resource.data.name)
+        && count(request.resource.data.gold, 60000) && request.resource.data.gold > 0
+        && request.resource.data.day is int && day == string(request.resource.data.day)
+        && request.resource.data.day <= today() && request.resource.data.day >= today() - 1
+        && request.resource.data.at == request.time;
     }
 
     // Full saves: only the player who owns one can see or change it

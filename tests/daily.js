@@ -1,0 +1,19 @@
+(async()=>{const ok=(n,c,x='')=>console.log((c?'PASS ':'FAIL ')+n+' '+x);window.HOLD=true;window.BOT=()=>({x:0,y:0});const idle=async()=>{for(let i=0;i<60;i++)await new Promise(r=>setTimeout(r,0))},card=()=>$('card').textContent;
+const s=readSave('{}');for(const k in save)delete save[k];Object.assign(save,s);save.runs=3;save.bank=100;save.best=50;save.crew=[0,1,2,3];save.up.drill=4;save.jobs=[{t:'depth',n:1,pay:500},{t:'haul',n:9e9,pay:1},{t:'haul',n:9e8,pay:1}];save.boon='air';onlineStart(fakeServer({}));clearTimeout(syncT);
+const sig=()=>{let h=0;for(let i=0;i<T.length;i++)h=(h*31+T[i]*7+OR[i]*3+LV[i])|0;return h+'/'+things.map(t=>t.k+Math.round(t.x)).join()+'/'+mons.map(m=>m.k+Math.round(m.x)+m.hp.toFixed(2)).join()};
+const real=Date.now;let shift=0;Date.now=()=>real()+shift;
+toHub();openDaily();await idle();ok('panel shows the gear and an empty board',/No scores yet/.test(card())&&card().includes(kitFor(dayNo()).n));$('go').click();const A=sig();ok('scored try is used up at the start',daily&&!daily.fun&&save.daily.gold===-1&&save.days.length===1&&save.runs===4);
+ok('everyone gets the same gear',gear('drill')===SHOP.drill.lv[ups().drill]&&H.airMax===gear('air')&&cap()===gear('bag')&&save.boon==='air'&&!H.boon&&H.tnt===gear('tnt'));ok('no relics, miners or words to miss',!things.some(t=>t.k==='lost'||t.relic||t.clue));ok('fights are still random',R()!==R()&&RNG===Math.random);
+H.bag=[{n:'gold',v:700}];H.max=80*C;killKing(king);cashIn('lift');ok('gold home is the score',save.daily.gold===700&&save.bank===800);ok('borrowed gear does not touch your records',save.best===50&&save.st.haul===0&&!save.boss&&!save.deep&&save.jobs[0].t==='depth');
+$('go').click();ok('your own gear comes back',!kit&&!daily&&gear('drill')===SHOP.drill.lv[4]);
+save.up.drill=0;save.crew=[];startDaily();ok('same map whatever you own',sig()===A);ok('second try is for fun',daily.fun);H.bag=[{n:'gold',v:9000}];const b=save.bank,r0=save.runs;cashIn('lift');ok('fun tries keep nothing',save.bank===b&&save.daily.gold===700&&save.runs===r0&&/nothing/.test(card()));toHub();
+// posting
+clearTimeout(syncT);openDaily();ok('panel shows your score',/700 gold/.test(card()));await cloud.guest();net.name='Benji';net.joined=1;await sync();await idle();const d=dayNo(),me=cloud.user().id;ok('score is posted',DB.days[d]?.[me]?.gold===700&&save.daily.sent===1);ok('and shown',/Benji \(you\)/.test($('ranks').textContent));
+save.daily.sent=0;save.daily.gold=9999;await sync();await idle();ok('a second score is refused',DB.days[d][me].gold===700&&save.daily.sent===1);closePanel();
+DB.noDaily=true;dayTop=null;save.daily.sent=0;save.runs++;const p=DB.puts;await sync();ok('works before the rules are updated',DB.puts===p+1&&!netMsg&&!save.daily.sent);openDaily();await idle();ok('and says so',/not switched on/.test(card()));DB.noDaily=false;closePanel();
+// tomorrow
+shift=864e5;ok('a new day means a new try',!myDaily());toHub();clearTimeout(syncT);startDaily();ok('and a new map',!daily.fun&&sig()!==A);const am=worth();die('x');ok('dying scores nothing',save.daily.gold===0&&save.days.length===2&&/0 gold/.test(card()));toHub();clearTimeout(syncT);
+shift=2*864e5;startDaily();H.bag=[{n:'gold',v:40}];cashIn('climb');ok('three days unlock Ice light',save.looks.includes('ice'));toHub();clearTimeout(syncT);const kits=new Set();for(let i=0;i<60;i++)kits.add(kitFor(d+i).n);ok('gear changes from day to day',kits.size===KITS.length);
+// a code with a look, and practice
+DB.codes['shiny-mole']={gold:0,look:'rose'};openCodes();await tryCode('shiny-mole');closePanel();ok('a code can give a look',save.looks.includes('rose'));shift=3*864e5;await startPractice();startDaily();ok('practice never uses up the try',daily.fun&&!myDaily());endPractice();clearTimeout(syncT);ok('and leaves the save alone',save.days.length===3);
+await cloud.wipe(me);ok('deleting your data removes daily scores',!DB.days[d][me]);ok('daily checks finished',true)})()

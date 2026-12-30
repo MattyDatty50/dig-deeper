@@ -8,7 +8,7 @@ const netStore=()=>{try{localStorage.setItem('dig-deeper-online',JSON.stringify(
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cleanName=s=>{s=String(s).normalize('NFC').replace(/\s+/g,' ').trim();return/^[\p{L}\p{N} _.!'-]{2,16}$/u.test(s)&&s.length<=16?s:''};
 // what counts as new progress. Play time alone doesn't
-const mark=s=>JSON.stringify([s.runs,s.bank,s.best,s.up,s.boss,s.worm,s.st.deaths,s.st.earned]),fresh=s=>!s.runs&&!s.bank;
+const mark=s=>{const x=[s.relics,s.crew,s.looks,s.clues,s.big,s.days].map(a=>a?.length||0);return JSON.stringify([s.runs,s.bank,s.best,s.up,s.boss,s.worm,s.st.deaths,s.st.earned,...(x.some(Boolean)?[x,s.wear]:[])])},fresh=s=>!s.runs&&!s.bank;
 const row=()=>{const n=v=>Math.max(0,Math.round(v)||0);return{name:net.name,deep:Math.min(545,n(save.best)),haul:n(save.st.haul),earned:n(save.st.earned),wins:n(save.boss)+n(save.worm),runs:n(save.runs)}};
 
 async function firebaseServer(){const u='https://www.gstatic.com/firebasejs/'+FBV+'/firebase-',[A,B,D]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(u+n+'.js')));
@@ -21,9 +21,12 @@ async function firebaseServer(){const u='https://www.gstatic.com/firebasejs/'+FB
   leave:()=>B.signOut(auth),forget:()=>B.deleteUser(auth.currentUser).catch(()=>B.signOut(auth)),
   async load(id){const s=await D.getDoc(doc('saves',id));return s.exists()?s.data():null},
   async put(id,s,r){const b=D.writeBatch(db),at=D.serverTimestamp();b.set(doc('saves',id),{...s,at});if(r)b.set(doc('board',id),{...r,at});await b.commit()},
-  async wipe(id){const b=D.writeBatch(db);b.delete(doc('saves',id));b.delete(doc('board',id));await b.commit()},
+  async wipe(id){for(const d of save.days)await D.deleteDoc(D.doc(db,'daily',String(d),'scores',id)).catch(()=>{});const b=D.writeBatch(db);b.delete(doc('saves',id));b.delete(doc('board',id));await b.commit()},
   async top(k){const s=await D.getDocs(D.query(D.collection(db,'board'),D.orderBy(k,'desc'),D.limit(25)));return s.docs.map(d=>({id:d.id,...d.data()}))},
   async above(k,v){return(await D.getCount(D.query(D.collection(db,'board'),D.where(k,'>',v)))).data().count},
+  async dayTop(d){const s=await D.getDocs(D.query(D.collection(db,'daily',String(d),'scores'),D.orderBy('gold','desc'),D.limit(25)));return s.docs.map(d=>({id:d.id,...d.data()}))},
+  dayPut:(d,id,r)=>D.setDoc(D.doc(db,'daily',String(d),'scores',id),{...r,at:D.serverTimestamp()}),async dayMine(d,id){return(await D.getDoc(D.doc(db,'daily',String(d),'scores',id))).exists()},
+  async dayDrop(id){const n=dayNo();for(const d of[n-1,n])await D.deleteDoc(D.doc(db,'daily',String(d),'scores',id)).catch(()=>{})},
   // admin calls. The rules refuse them for everyone else
   async admin(id){const s=await D.getDoc(doc('admins',id));return s.exists()?s.data():null},setCode:(id,code)=>D.updateDoc(doc('admins',id),{code}),
   async flag(id){const s=await D.getDoc(doc('mods',id));return s.exists()?s.data():{}},
@@ -32,7 +35,7 @@ async function firebaseServer(){const u='https://www.gstatic.com/firebasejs/'+FB
   drop:id=>D.deleteDoc(doc('board',id)),
   async ban(id,was){const b=D.writeBatch(db);b.set(doc('mods',id),{ban:true,name:'',was});b.delete(doc('board',id));await b.commit()},
   async rename(id,name,was){const b=D.writeBatch(db);b.set(doc('mods',id),{ban:false,name,was});b.update(doc('board',id),{name});await b.commit()},
-  unblock:id=>D.deleteDoc(doc('mods',id)),makeCode:(c,gold)=>D.setDoc(doc('codes',c),{gold}),dropCode:c=>D.deleteDoc(doc('codes',c))}}
+  unblock:id=>D.deleteDoc(doc('mods',id)),makeCode:(c,gold,look)=>D.setDoc(doc('codes',c),look?{gold,look}:{gold}),dropCode:c=>D.deleteDoc(doc('codes',c))}}
 
 function onlineStart(make){if(!make&&!(FIREBASE&&/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)))return;online=true;server=make||firebaseServer;
  if(!SPOTS.some(p=>p.k==='ranks'))SPOTS.push({k:'ranks',x:1385,n:()=>'Leaderboard',use:()=>openRanks()});if(net.joined)syncSoon(400)}
@@ -52,7 +55,7 @@ async function sync(){if(busy||!online||!net.joined||practice)return;if(!hub||dr
   sameUser();const c=await cloud.load(u.id);if(!hub||drop){again=true;return}
   if(!c||c.rev===net.seen){if(net.name&&(!c||net.fp!==mark(save)||c.name!==net.name))await push()}
   else if(net.fp===mark(save)||fresh(save)){adopt(c);if(mode!=='title'){const m=mode;toHub();if(m==='ranks')openRanks()}say('Your save is up to date with your other device.')}
-  else{askSave(c);return}netMsg=''}
+  else{askSave(c);return}await sendDaily();netMsg=''}
  catch(e){netMsg='Can\'t reach the leaderboard right now. Your save is safe on this device.'}
  finally{busy=false;if(again)syncSoon(4000);if(mode==='ranks')showMe()}}
 function askSave(c){const o=readSave(c.data),card=(t,s,id)=>`<div class="pick"><h2>${t}</h2><dl>${[['Play time',span(s.st.play)],['Gold in bank',num(s.bank)],['Runs',num(s.runs)],['Deepest',s.best+' m'],['Gear levels',Object.values(s.up).reduce((a,b)=>a+b,0)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><button id="${id}" type="button">Keep this one</button></div>`;
