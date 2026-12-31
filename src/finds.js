@@ -10,12 +10,15 @@ const RELICS=[
  {k:'mask',l:1,n:'Crystal mask',d:'Whoever wore this had four eyes.',a:()=>{pa('M-17 -32L0 -26L17 -32L14 -8L0 1L-14 -8Z',lg(0,-32,0,0,'#c9f7ff','#2b78b8'));for(const[x,y]of[[-7,-20],[7,-20],[-5,-12],[5,-12]])el(x,y,3.2,2.4,'#101c38');ln('M-4 -5H4','#101c38',2)}},
  {k:'feather',l:2,n:'Glass feather',d:'Black glass, light as air. From no bird anyone knows.',a:()=>{pa('M-14 0Q-20 -26 14 -40Q18 -16 -8 -4Z',lg(-14,0,14,-40,'#2a2030','#8a7a9a'));ln('M-15 2L11 -35','#ff9a3c',2.4);ln('M-8 -12L-13 -18M-2 -19L-6 -27M4 -10L-2 -14','#ff9a3c',1.6)}},
  {k:'egg',l:2,n:'Ember egg',d:'It ticks when you hold it. Best not to hold it long.',a:()=>{el(0,-17,14,18,lg(0,-36,0,0,'#6a3a34','#2a1418'));ln('M-9 -26L-3 -18L-8 -10L0 -4M4 -33L3 -24L10 -17L6 -8','#ff9a2c',3);el(-5,-26,3,4,'#ffffff44')}},
- {k:'pick',l:2,n:'Golden pick',d:'Scratched on the handle: "Dug it all. Worth it."',a:()=>{ln('M-13 2L9 -28','#8a5a34',6);pa('M-10 -34Q8 -42 24 -16Q12 -28 2 -27Z',lg(-10,-34,24,-16,'#fff0a0','#d98a18'))}}];
-const PLACES=['Old Roots','Crystal Caves','The Furnace'];
+ {k:'pick',l:2,n:'Golden pick',d:'Scratched on the handle: "Dug it all. Worth it."',a:()=>{ln('M-13 2L9 -28','#8a5a34',6);pa('M-10 -34Q8 -42 24 -16Q12 -28 2 -27Z',lg(-10,-34,24,-16,'#fff0a0','#d98a18'))}},
+ {k:'jar',l:3,n:'Jar of night',d:'There are stars in it. One of them blinks.',a:()=>{bx(-7,-38,14,7,2,'#a8703c');bx(-14,-32,28,32,9,lg(0,-32,0,0,'#3a3f8a','#14123a'));for(const[x,y,r]of[[-6,-22,2],[5,-26,1.6],[2,-12,2.4],[-7,-8,1.4],[8,-9,1.6]])el(x,y,r,r,'#fff6c8');bx(-10,-28,4,18,2,'#ffffff44')}},
+ {k:'mothcrown',l:3,n:'Moth crown',d:'Made of eleven coins, two buttons and a tooth. All stolen.',a:()=>{pa('M-19 -2L-22 -22L-10 -13L0 -30L10 -13L22 -22L19 -2Z',lg(0,-30,0,0,'#e8dcff','#7a68b8'));for(const[x,y,c]of[[-21,-23,'#ffc531'],[0,-31,'#5fe0d0'],[21,-23,'#d98a4a']])el(x,y,4.4,4.4,c);bx(-19,-6,38,6,2,'#5a4a96')}},
+ {k:'compass',l:3,n:'Lost compass',d:'The needle only ever points up.',a:()=>{el(0,-16,17,17,'#c98a35');el(0,-16,13,13,'#fff1cf');pa('M-4 -14L0 -28L4 -14Z','#d6342a');pa('M-4 -14L0 -5L4 -14Z','#5f6b76');el(0,-14,2,2,'#33210f');bx(-4,-38,8,6,2,'#c98a35')}}];
+const PLACES=['Old Roots','Crystal Caves','The Furnace','The Hollow'];
 const CREW=[
  {n:'Pip',l:0,o:{coat:'#4a8a5a',hat:'#e8e0c8',scarf:'#ff8a5a'},perk:'1 more TNT every dive',say:['Take a spare stick. I won\'t be needing it.','I slept by the well once. It hums. There is something down there.','You can see ruins from the grey stone around them.']},
  {n:'Olga',l:0,o:{coat:'#7a5ab0',hat:'#ff9ad8',scarf:'#fff1cf'},perk:'10 more seconds of air',say:['I patched your tank. It leaked a bit.','Scratches in the ruins? Somebody was spelling something.','If you hear tapping, that is one of us. Please dig.']},
- {n:'Bram',l:1,o:{coat:'#b0344a',hat:'#aab6c0',scarf:'#ffd35c',beard:1},perk:'room for 6 more pieces in your bag',say:['Fold the sack like this. See? More room.','King Geode dropped half a note when he fell on me. I kept running.','I counted nine odd things in the ruins. Bring them up and the case is yours to fill.']},
+ {n:'Bram',l:1,o:{coat:'#b0344a',hat:'#aab6c0',scarf:'#ffd35c',beard:1},perk:'room for 6 more pieces in your bag',say:['Fold the sack like this. See? More room.','King Geode dropped half a note when he fell on me. I kept running.','I counted a dozen odd things in the ruins. Bring them up and the case is yours to fill.']},
  {n:'Dot',l:1,o:{coat:'#2f8f9a',hat:'#ffc531',scarf:'#ff5fb0'},perk:'20 more health',say:['Eat this. No, all of it.','The king carries paper. The queen carries paper. Odd pair of pen pals.','Our first mole was the best digger we ever had. The collar is still down there.']},
  {n:'Nia',l:2,o:{coat:'#e08a2a',hat:'#3a3264',scarf:'#8fe6ff'},perk:'jobs pay 20% more',say:['I know the people who post those jobs. They can pay more.','Lava takes the lowest path. So never be the lowest path.','Old codes still work, if you find the right machine.']},
  {n:'Otto',l:2,o:{coat:'#5d6771',hat:'#d6342a',scarf:'#fff1cf',beard:1},perk:'chests hold 2 more pieces',say:['I buried half those chests. Look near the bottom, under the straw.','I was down there eleven years. Is the bell game still rigged?','Six of us, all home. Never thought I would see it.']}];
@@ -30,7 +33,7 @@ function planFinds(){const L=[],fits=(l,w,h,k,o={})=>{const lo=[20,L1+8,L3+13][l
  return L}
 function carveFinds(L){for(const f of L){for(let b=-1;b<=f.h;b++)for(let a=-1;a<=f.w;a++){const i=id(f.x+a,f.y+b);OR[i]=LV[i]=0;T[i]=b<0||b===f.h||a<0||a===f.w?(f.k==='ruin'?2:1):0}
   const y=(f.y+f.h)*C,x=(f.x+f.w/2)*C;if(f.k==='ruin'){things.push({k:'ruin',x,y,vy:0,l:f.l,relic:f.relic,clue:f.clue});if(!f.relic)things.push({k:'chest',x,y:y-42,still:1,vy:0,l:f.l})}else things.push({k:f.k,x,y,vy:0,l:f.l,i:f.i})}}
-const LOOT=[[3,3,2,3],[4,5,4,5],[6,6,7,5]];
+const LOOT=[[3,3,2,3],[4,5,4,5],[6,6,7,5],[8,7,9,8]];
 function openChest(t){t.dead=1;for(let i=0;i<4+2*pk(5);i++)things.push({k:'ore',o:ORE[LOOT[t.l][i%4]],x:t.x+(i-1.5)*9,y:t.y-22,vy:-190-R()*140,vx:(i-1.5)*34,s:1});if(R()<.4){H.tnt++;float('+1 TNT',t.x,t.y-62,'#ffb09a')}
  if(!daily&&!practice){save.chests=(save.chests|0)+1;store()}float('Treasure!',t.x,t.y-44,'#ffe27a');joyful();for(let i=0;i<18;i++)fx.push({x:t.x,y:t.y-16,vx:(R()-.5)*260,vy:-R()*260,l:.6,r:2+R()*3,c:i%2?'#ffe27a':'#ffffff',g:500})}
 let tapT=0;
@@ -63,10 +66,10 @@ function drawFriends(lights){if(H.lost>=0&&tag&&!H.dead){const l=tag.run?1+Math.
 /* the camp, left of the bell game */
 const campX=i=>-290-i*115;
 const tentArt=c=>()=>{pa('M-60 0L0 -92L60 0Z',lg(-60,0,60,0,c[0],c[1]));pa('M-15 0L0 -70L17 0Z','#2a1622');pa('M0 -92L17 0L30 0Z','#ffffff1c');ln('M0 -92V-104M-60 0L-72 4M60 0L72 4','#7a4c2c',4)};
-const caseArt=()=>{bx(-62,-146,124,146,5,lg(0,-146,0,0,'#a8703c','#6b4124'));bx(-55,-138,110,126,3,'#2e1c26');for(const y of[-98,-56,-14])bx(-57,y,114,6,2,'#c98f54');bx(-68,-154,136,11,4,'#c98f54');for(const x of[-50,44])bx(x,-6,8,8,1,'#5e3a22')};
+const caseArt=()=>{bx(-62,-188,124,188,5,lg(0,-188,0,0,'#a8703c','#6b4124'));bx(-55,-180,110,168,3,'#2e1c26');for(const y of[-140,-98,-56,-14])bx(-57,y,114,6,2,'#c98f54');bx(-68,-196,136,11,4,'#c98f54');for(const x of[-50,44])bx(x,-6,8,8,1,'#5e3a22')};
 const dailyArt=()=>{bx(-5,-60,10,60,2,'#7a4c2c');bx(-34,-108,68,60,5,'#fff1cf');bx(-34,-108,68,17,5,'#d6342a');for(const x of[-18,18])bx(x-3,-116,6,14,2,'#5d6771')};
 function drawCamp(){for(const[i,c]of[['#c43f30','#8a2a22'],['#3f8f86','#28605c'],['#7a5ab0','#4c3678']].entries())spr(bake('tent'+i,1,tentArt(c),{R:86}),[-345,-655,-870][i],1);
- spr(bake('case',1,caseArt,{R:112}),-110,1);RELICS.forEach((r,i)=>{if(save.relics.includes(r.k))spr(RS(r.k),-146+i%3*36,-98+Math.floor(i/3)*42,1,0,.72,.72)});
+ spr(bake('case',1,caseArt,{R:122}),-110,1);RELICS.forEach((r,i)=>{if(save.relics.includes(r.k))spr(RS(r.k),-146+i%3*36,-140+Math.floor(i/3)*42,1,0,.72,.72)});
  spr(bake('dsign',1,dailyArt,{R:86}),60,1);g.font='900 27px Nunito';g.textAlign='center';g.fillStyle='#33210f';g.fillText(new Date(dayNo()*864e5).getUTCDate(),60,-60);g.font='900 11px Nunito';g.fillStyle='#fff4de';g.fillText('DAILY',60,-96);
  {const x=-577;for(const a of[-.35,.35])at(x,0,1,a,()=>bx(-20,-8,40,8,3,'#6b4124'));for(const[w,h,c,o]of[[17,46,'#ff6a2a',0],[12,33,'#ffb53c',1.3],[6,20,'#fff3b0',2.6]]){const s=calm?0:Math.sin(time*9+o)*5,H0=h+(calm?0:Math.sin(time*13+o)*5);pa(`M${x-w} -6Q${x-w} ${-H0*.6} ${x+s} ${-H0-6}Q${x+w} ${-H0*.6} ${x+w} -6Z`,c)}
   g.save();g.globalCompositeOperation='screen';g.globalAlpha=.35+(calm?0:Math.sin(time*8)*.05);g.fillStyle=rg(x,-24,170,'rgb(255,150,60)','rgba(255,150,60,0)');g.fillRect(x-170,-194,340,194);g.restore()}

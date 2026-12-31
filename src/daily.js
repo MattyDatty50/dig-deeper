@@ -18,5 +18,5 @@ async function showDaily(){const e=$('ranks');if(!online){e.innerHTML='<p class=
  catch(x){if(mode==='daily')e.innerHTML=`<p>${/permission/.test(x.code)?'The daily leaderboard is not switched on yet. You can still dig.':'Can\'t load today\'s scores right now. You can still dig.'}</p>`}}
 // posts today's score once. The rules only let a player post one per day
 async function sendDaily(){const d=save.daily;if(practice||!d||d.sent||!(d.gold>0)||!net.joined||!net.name)return;const id=cloud.user().id;flag??=await cloud.flag(id);if(flag.ban||dayNo()-d.day>1){d.sent=1;store();return}
- try{await cloud.dayPut(d.day,id,{name:flag.name||net.name,gold:Math.min(60000,Math.round(d.gold)),day:d.day});d.sent=1}catch(e){if(!/permission/.test(e.code))throw e;if(await cloud.dayMine(d.day,id).catch(()=>null))d.sent=1}
+ try{await cloud.dayPut(d.day,id,{name:flag.name||net.name,gold:Math.min(120000,Math.round(d.gold)),day:d.day});d.sent=1}catch(e){if(!/permission/.test(e.code))throw e;if(await cloud.dayMine(d.day,id).catch(()=>null))d.sent=1}
  store();dayTop=null;if(mode==='daily')showDaily()}

@@ -9,7 +9,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cleanName=s=>{s=String(s).normalize('NFC').replace(/\s+/g,' ').trim();return/^[\p{L}\p{N} _.!'-]{2,16}$/u.test(s)&&s.length<=16?s:''};
 // what counts as new progress. Play time alone doesn't
 const mark=s=>{const x=[s.relics,s.crew,s.looks,s.clues,s.big,s.days].map(a=>a?.length||0);return JSON.stringify([s.runs,s.bank,s.best,s.up,s.boss,s.worm,s.st.deaths,s.st.earned,...(x.some(Boolean)?[x,s.wear]:[])])},fresh=s=>!s.runs&&!s.bank;
-const row=()=>{const n=v=>Math.max(0,Math.round(v)||0);return{name:net.name,deep:Math.min(545,n(save.best)),haul:n(save.st.haul),earned:n(save.st.earned),wins:n(save.boss)+n(save.worm),runs:n(save.runs)}};
+// until the Hollow's higher limits are in the database rules, scores stop at the old ones instead of failing
+let oldCaps=false;const deeper=()=>!oldCaps&&(save.best>545||save.st.haul>60000),row=()=>{const r=fullRow();return oldCaps?{...r,deep:Math.min(545,r.deep),haul:Math.min(60000,r.haul)}:r};
+const fullRow=()=>{const n=v=>Math.max(0,Math.round(v)||0);return{name:net.name,deep:Math.min(740,n(save.best)),haul:Math.min(120000,n(save.st.haul)),earned:n(save.st.earned),wins:n(save.boss)+n(save.worm),runs:n(save.runs)}};
 
 async function firebaseServer(){const u='https://www.gstatic.com/firebasejs/'+FBV+'/firebase-',[A,B,D]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(u+n+'.js')));
  const app=A.initializeApp(FIREBASE),auth=B.getAuth(app),db=D.getFirestore(app),doc=(k,id)=>D.doc(db,k,id),P=new B.GoogleAuthProvider();P.setCustomParameters({prompt:'select_account'});await auth.authStateReady();
@@ -46,7 +48,7 @@ const syncSoon=(ms=1500)=>{if(!online||!net.joined||practice)return;clearTimeout
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function push(){const gap=5500-(Date.now()-lastPush);if(gap>0)await wait(window.HOLD?0:gap);const id=cloud.user().id,rev=Math.random().toString(36).slice(2)+Date.now().toString(36),fp=mark(save),send=()=>{if(flag.name)net.name=flag.name;return cloud.put(id,{data:JSON.stringify(save),rev,name:net.name},flag.ban?null:row())};flag??=await cloud.flag(id);
  // an admin may have renamed or banned this player since we last looked
- try{await send()}catch(e){if(!/permission/.test(e.code))throw e;flag=await cloud.flag(id);if(!flag.ban&&!flag.name)throw e;await send()}
+ try{await send()}catch(e){if(!/permission/.test(e.code))throw e;flag=await cloud.flag(id);if(!flag.ban&&!flag.name&&!deeper())throw e;try{await send()}catch(e){if(!deeper()||!/permission/.test(e.code))throw e;oldCaps=true;await send()}}
  lastPush=Date.now();Object.assign(net,{seen:rev,fp,uid:id});netStore();topCache={}}
 // swaps the save on this device, keeping the old one as a backup
 function adopt(c){try{localStorage.setItem('dig-deeper-backup',JSON.stringify(save))}catch(e){}const s=readSave(c.data);for(const k in save)delete save[k];Object.assign(save,s);store();if(c.name)net.name=c.name;Object.assign(net,{seen:c.rev,fp:mark(save),uid:cloud.user().id});netStore();topCache={}}

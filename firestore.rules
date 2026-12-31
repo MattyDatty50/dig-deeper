@@ -45,7 +45,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['name', 'gold', 'day', 'at'])
         && request.resource.data.keys().hasAll(['name', 'gold', 'day', 'at'])
         && goodName(request.resource.data.name)
-        && count(request.resource.data.gold, 60000) && request.resource.data.gold > 0
+        && count(request.resource.data.gold, 120000) && request.resource.data.gold > 0
         && request.resource.data.day is int && day == string(request.resource.data.day)
         && request.resource.data.day <= today() && request.resource.data.day >= today() - 1
         && request.resource.data.at == request.time;
@@ -75,8 +75,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['name', 'deep', 'haul', 'earned', 'wins', 'runs', 'at'])
         && goodName(request.resource.data.name)
         && count(request.resource.data.runs, 1000000)
-        && count(request.resource.data.deep, 545)
-        && count(request.resource.data.haul, 60000)
+        && count(request.resource.data.deep, 740)
+        && count(request.resource.data.haul, 120000)
         && count(request.resource.data.earned, 100000 * (request.resource.data.runs + 1))
         && count(request.resource.data.wins, 2 * request.resource.data.runs)
         && request.resource.data.at == request.time

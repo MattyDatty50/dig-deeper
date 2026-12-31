@@ -5,13 +5,14 @@ const LOOKS=[
  {k:'toxic',t:'paint',n:'Toxic',c:['#c8ff5a','#4a9a2a'],how:'Bring all six lost miners home'},
  {k:'molten',t:'paint',n:'Molten',c:['#ffb03c','#c2261a'],how:'Big job: Queen Scoria, no TNT'},
  {k:'royal',t:'paint',n:'Royal',c:['#b98aff','#4a2a9a'],how:'A secret message the bosses carry'},
+ {k:'night',t:'paint',n:'Night sky',c:['#8a9aff','#241c66'],how:'Big job: touch the bottom of the Hollow'},
  {k:'moss',t:'lamp',n:'Moss light',c:['#a8ff9a','#3a9a4a'],r:'150,255,140',how:'A secret word from the Old Roots'},
  {k:'rose',t:'lamp',n:'Rose light',c:['#ffb8e4','#c2387f'],r:'255,140,210',how:'Big job: King Geode, no TNT'},
  {k:'ember',t:'lamp',n:'Ember light',c:['#ffb060','#c23a1a'],r:'255,130,60',how:'A secret word from the Furnace'},
  {k:'ice',t:'lamp',n:'Ice light',c:['#c0f0ff','#2a7ac0'],r:'120,210,255',how:'Dig the daily dig on 3 different days'},
  {k:'bat',t:'pet',n:'Baby bat',how:'Big job: fly out from 200 m'},
  {k:'fly',t:'pet',n:'Firefly',how:'Big job: a very close call'},
- {k:'geode',t:'pet',n:'Tiny Geode',how:'Find all nine relics'},
+ {k:'geode',t:'pet',n:'Tiny Geode',how:'Find every relic'},
  {k:'biscuit',t:'pet',n:'Biscuit',how:'Learn the name of the first mole'}];
 const look=k=>LOOKS.find(l=>l.k===k),TYPES=[['paint','Drill and helmet'],['lamp','Headlamp'],['pet','Pet']];
 // gives a look and wears it if that slot is empty. Returns its name, or '' if you had it
@@ -37,7 +38,8 @@ const BIG=[
  {k:'climb',n:'Reach 200 m and fly all the way out, without the lift',pay:1500,look:'bat',ok:o=>o.how==='climb'&&o.d>=200},
  {k:'close',n:'Ride the lift home with less than 5 seconds of air left',pay:1000,look:'fly',ok:o=>o.how==='lift'&&H.air<5},
  {k:'king',n:'Beat King Geode without throwing any TNT that dive',pay:2500,look:'rose',ok:()=>H.king&&!H.tntUsed},
- {k:'queen',n:'Beat Queen Scoria without throwing any TNT that dive',pay:5000,look:'molten',ok:()=>H.worm&&!H.tntUsed}];
+ {k:'queen',n:'Beat Queen Scoria without throwing any TNT that dive',pay:5000,look:'molten',ok:()=>H.worm&&!H.tntUsed},
+ {k:'floor',n:'Touch the bottom of the Hollow, below 725 m, and get home',pay:6000,look:'night',ok:o=>o.d>=725}];
 function bigDone(o){const out=[];for(const b of BIG)if(!save.big.includes(b.k)&&b.ok(o)){save.big.push(b.k);save.bank+=b.pay;save.st.earned+=b.pay;const n=give(b.look);out.push(`Big job done! <b>+${num(b.pay)} gold</b>${n?` and a new look: <b>${n}</b>`:''}`)}return out}
 const bigList=()=>`<h2>Big jobs</h2><p class="note">Hard ones. Each pays once and unlocks a look you can't buy.</p><ul class="bigs">${BIG.map(b=>{const d=save.big.includes(b.k);return`<li class="${d?'done':''}"><span>${b.n}</span><b>${d?'Done':`${num(b.pay)} gold + ${look(b.look).n}`}</b></li>`}).join('')}</ul>`;
 // looks for finishing a whole set
