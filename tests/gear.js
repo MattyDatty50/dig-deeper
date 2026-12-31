@@ -2,9 +2,9 @@
 const K='dig-deeper';localStorage.setItem(K,JSON.stringify({bank:777,best:200,runs:4,up:{drill:3,air:2,bag:9},deep:1}));const rd=()=>(()=>{const s={bank:0,best:0,runs:0,up:{}};try{Object.assign(s,JSON.parse(localStorage.getItem('dig-deeper')||'{}'))}catch(e){}const up=s.up||{};s.up={};for(const k in SHOP)s.up[k]=Math.max(0,Math.min(SHOP[k].lv.length-1,up[k]|0));s.bank=Math.max(0,+s.bank||0);return s})();let L=rd();ok('old save loads, new gear starts at 0',L.bank===777&&L.up.drill===3&&L.up.bag===4&&L.up.mole===0&&L.up.boots===0&&!!L.deep);
 localStorage.setItem(K,'{broken');L=rd();ok('broken save loads',L.bank===0&&L.up.mole===0);
 localStorage.setItem(K,JSON.stringify({bank:5,up:{mole:99,suit:-3}}));L=rd();ok('silly levels are clamped',L.up.mole===3&&L.up.suit===0);
-zero();save.runs=5;let cost=0;for(const k in SHOP)if(SHOP[k].sp)cost+=SHOP[k].price.reduce((a,b)=>a+b,0);ok('special gear total',cost>0,cost);
+zero();save.runs=5;let cost=0;for(const k in SHOP)if(SHOP[k].sp===1)cost+=SHOP[k].price.reduce((a,b)=>a+b,0);ok('special gear total',cost>0,cost);
 save.bank=cost;toHub();openShop();$('tab-special').click();ok('tab shows six items',document.querySelectorAll('.item').length===6);
-for(const k in SHOP)if(SHOP[k].sp)for(let i=0;i<5;i++)buy(k);ok('buys everything for the exact total and stops at max',save.bank===0&&Object.keys(SHOP).filter(k=>SHOP[k].sp).every(k=>save.up[k]===3));
+for(const k in SHOP)if(SHOP[k].sp===1)for(let i=0;i<5;i++)buy(k);ok('buys everything for the exact total and stops at max',save.bank===0&&Object.keys(SHOP).filter(k=>SHOP[k].sp===1).every(k=>save.up[k]===3));
 L=rd();ok('purchases are saved',L.up.mole===3&&L.up.turret===3);save.bank=100;save.up.suit=0;buy('suit');ok('refuses when short',save.up.suit===0&&save.bank===100);
 $('tab-basic').click();ok('basics tab still has three',document.querySelectorAll('.item').length===3);
 save.up.suit=3;save.up.tnt=3;start();window.HOLD=true;ok('suit and tnt apply',H.hp===180&&H.tnt===8);

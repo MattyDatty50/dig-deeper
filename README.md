@@ -13,6 +13,7 @@ A side-view cave digging game that runs in the browser. Drill for ore, watch you
 | Move and drill | Arrow keys or WASD, or drag anywhere on a touch screen |
 | Fly | Hold up |
 | TNT | Space, or the button |
+| Grappling hook, once you own it | F and a direction, or the button |
 | Ring the bell | E, or the button |
 | Pause and see your stats | P or Esc, or the button |
 | Sound | M |
@@ -30,7 +31,7 @@ A side-view cave digging game that runs in the browser. Drill for ore, watch you
 - **Big jobs**: six hard, one-time jobs on the board that pay well and unlock a look
 - **Looks**: 14 drill paints, headlamps and pets that can't be bought. Some need secret words, pieced together from clues in the game.
 - **Daily dig**: the same map and gear for everyone, one scored try a day, and its own leaderboard
-- A shop with drills, air tanks, bags and six kinds of special gear
+- A shop with drills, air tanks, bags, six kinds of special gear, and a **rare gear** shelf for big savers: a grappling hook, a faster lift, a treasure radar, a strongbox, a phoenix feather and a statue of you
 
 ## Change it
 
@@ -48,6 +49,7 @@ python3 build.py
 | `src/room.js` | Codes, admin tools and the practice save |
 | `src/hollow.js` | The Hollow: islands, updrafts, rays, creatures, mist |
 | `src/finds.js` | Chests, ruins, relics, lost miners and the camp |
+| `src/rare.js` | Rare gear: the hook, radar, strongbox, feather, lift engine and statue |
 | `src/looks.js` | Looks, clues, the notebook and big jobs |
 | `src/daily.js` | The daily dig |
 | `src/firebase.js` | Your Firebase config. `null` keeps everything online switched off |

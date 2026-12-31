@@ -28,7 +28,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #acts{position:fixed;right:16px;bottom:18px;display:flex;gap:14px}
 button{font:inherit;color:#fff;cursor:pointer;touch-action:manipulation}
 #acts button{width:88px;height:88px;border-radius:50%;border:5px solid #ffe2a0;font-size:16px;line-height:1.1;font-weight:900;box-shadow:0 5px 0 #0006;background:#7a3f9c}
-#acts #bell{background:#d9480f}#acts button:active{transform:translateY(3px)}#acts button:disabled{filter:saturate(.25) brightness(.65);cursor:default}
+#acts #bell{background:#d9480f}#acts #hook{background:#1f6f8a}#acts #hook[hidden]{display:none}#acts button:active{transform:translateY(3px)}#acts button:disabled{filter:saturate(.25) brightness(.65);cursor:default}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #acts span{display:block;font-size:13px;opacity:.85}
 #sys{position:fixed;left:14px;bottom:16px;display:flex;gap:8px}#sys[hidden]{display:none}#sys button{height:44px;padding:0 14px;border-radius:12px;border:2px solid #120a18;background:#2b1b33;font-size:14px;font-weight:800}
@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #go{margin-top:20px;width:100%;min-height:60px;border-radius:14px;border:4px solid #ffe2a0;background:#d9480f;font-size:24px;font-weight:900;box-shadow:0 5px 0 #0006}
 kbd{display:inline-block;min-width:22px;padding:1px 6px 2px;border-radius:6px;border:1px solid #0006;border-bottom-width:3px;background:#fff4de;color:#33210f;font:900 13px/1.3 Nunito,sans-serif;text-align:center;vertical-align:1px}
 #sys kbd,#go kbd{margin-left:8px}#go kbd{vertical-align:3px}.tabs kbd{align-self:center}#acts button{position:relative}#acts kbd{position:absolute;left:50%;top:-13px;transform:translateX(-50%);font-size:14px}
-#acts #act{width:auto;min-width:104px;padding:0 18px;border-radius:44px;background:#2f7d43;font-size:19px}.hub #tnt,.hub #bell,.hub #mid,body:not(.hub) #act{display:none!important}.hub #right{grid-column:3}
+#acts #act{width:auto;min-width:104px;padding:0 18px;border-radius:44px;background:#2f7d43;font-size:19px}.hub #tnt,.hub #hook,.hub #bell,.hub #mid,body:not(.hub) #act{display:none!important}.hub #right{grid-column:3}
 #quit{min-height:60px;padding:0 22px;border-radius:14px;border:4px solid #6b5374;background:#1c1124;font-size:18px;font-weight:900}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;text-align:left}.stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}.stats section{padding:10px 14px 12px;border-radius:12px;background:#3d2947}.stats h2{margin:0 0 4px;font-size:17px;font-weight:900;color:#ffd76a}.stats dl{margin:0}.stats dl div{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.6}.stats dt{color:#e3d2e6}.stats dd{margin:0;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
 .keys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:16px;font-size:15px}.keys kbd{margin-right:4px}
@@ -75,6 +75,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px 2px;border-radius:6px;bo
 #gos{display:flex;flex-direction:column;gap:12px;margin-top:18px}#gos button{margin:0}
 @media(min-width:900px){#card.wide{width:min(900px,100%)}.wide .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.wide .item{grid-template-columns:58px minmax(0,1fr);grid-template-rows:1fr auto;margin:0;padding:10px;row-gap:8px}.wide .item canvas{align-self:start}.wide .item .what{align-self:start}.wide .item button{grid-column:1/3;display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px}.wide .item button small{font-size:14px}.wide #gos{flex-direction:row}.wide #gos button{flex:1;min-height:64px}}
 @media(max-width:760px){.stats,.stats.two{grid-template-columns:1fr;gap:8px;margin-top:12px}.stats section{padding:8px 12px}.stats dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}.stats dl div{font-size:14px}.stats dl div dt{white-space:nowrap}.hub #right{grid-column:2}#quit{min-height:50px}#hud{grid-template-columns:1fr 1fr;gap:8px;inset:8px 8px auto}#mid{grid-column:1/3;grid-row:2}#right{grid-column:2}#hud .chip{padding:4px 11px 7px}#hud b{font-size:20px}#bars{gap:10px}.row{font-size:13px}#msg{top:138px;font-size:16px}#boss{top:130px}.fight #msg{top:192px}#card{padding:16px 14px 18px}.item{grid-template-columns:50px minmax(0,1fr) 92px;gap:10px}.item canvas{width:50px;height:50px}#card h1{font-size:36px}#card .big{font-size:32px;margin-top:8px}#card p{margin-top:7px}.tabs button{padding:0 11px;font-size:15px}#card .bank #gold{font-size:17px}#card.wide #gos{position:sticky;bottom:-16px;margin:12px -14px -18px;padding:12px 14px 18px;background:#2b1b33;border-radius:0 0 12px 12px;gap:8px}.wide #go{min-height:52px;font-size:21px}}
+@media(max-width:760px){#acts #hook{position:absolute;right:0;bottom:108px}}
 @media(max-width:420px){#card .tabs{flex-wrap:wrap}#card .tabs button{padding:0 11px;font-size:15px}.field button{padding:0 14px}.picks{grid-template-columns:1fr}.stats dl div{font-size:13px;gap:6px}.stats section{padding:8px 10px}.stats dl{column-gap:12px}}@media(max-width:359px){.stats dl{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -92,6 +93,6 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px 2px;border-radius:6px;bo
 <div id="boss" class="chip" hidden><div class="row"><span>King Geode</span></div><div class="bar"><i></i></div></div>
 <div id="msg" role="status"></div>
 <div id="sys" hidden><button id="pause" type="button">Pause<kbd>P</kbd></button><button id="mute" type="button">Sound on<kbd>M</kbd></button></div>
-<div id="acts" hidden><button id="act" type="button" hidden></button><button id="tnt" type="button"><kbd>Space</kbd>TNT<span id="tn">3 left</span></button><button id="bell" type="button">Ring bell</button></div>
+<div id="acts" hidden><button id="act" type="button" hidden></button><button id="hook" type="button" hidden><kbd>F</kbd>Hook</button><button id="tnt" type="button"><kbd>Space</kbd>TNT<span id="tn">3 left</span></button><button id="bell" type="button">Ring bell</button></div>
 <div id="panel"><div class="chip" id="card"></div></div>
 <script>
