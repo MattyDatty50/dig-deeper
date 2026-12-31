@@ -5,7 +5,7 @@ const pen=(up,h=12)=>{fresh(up);start(0);mons=[];things=[];for(let y=30;y<=30+h;
 const old=readSave('{"bank":5,"up":{"drill":3,"tnt":2}}');ok('old saves get empty rare gear',Object.keys(RARE).every(k=>old.up[k]===0)&&old.up.drill===3);ok('silly rare levels are clamped',readSave('{"up":{"statue":99,"hook":-4}}').up.statue===3);
 // shop
 fresh();const cost=Object.values(RARE).reduce((a,o)=>a+o.price.reduce((x,y)=>x+y,0),0);save.bank=cost;toHub();openShop();$('tab-rare').click();ok('rare tab shows six items',document.querySelectorAll('.item').length===6&&!/undefined|NaN/.test(card()));for(const k in RARE)for(let i=0;i<4;i++)buy(k);ok('all rare gear costs exactly its total',save.bank===0&&Object.keys(RARE).every(k=>save.up[k]===SHOP[k].lv.length-1),cost);ok('maxed shop reads well',!/undefined|NaN/.test(card()));
-tab='basic';shop();const key=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c}));key('KeyQ');key('KeyQ');ok('Q reaches the third shelf',tab==='rare');key('KeyQ');ok('and goes around',tab==='basic');closePanel();
+tab='basic';shop();const key=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c}));key('KeyQ');key('KeyQ');ok('Q reaches the third shelf',tab==='rare');key('KeyQ');key('KeyQ');ok('and goes around',tab==='basic');closePanel();
 // hook
 pen({});throwHook();ok('no hook without buying it',!H.hook&&!H.rope);
 pen({hook:1},9);throwHook();ok('short hook grabs a near ceiling',!!H.hook&&H.hook.y<H.y-200);pen({hook:2});const y0=H.y;throwHook();const got=!!H.hook;run(40,clean);ok('hook pulls you up',got&&H.y<y0-8*C,((y0-H.y)/C).toFixed(1));run(60,clean);ok('and lets go',!H.hook);

@@ -42,7 +42,7 @@ function statueSpr(n){const k='statue'+n;if(SP[k])return SP[k];const s=bake(k,1.
  // shade by how bright each spot was, so outlines and folds stay
  for(let i=0;i<q.length;i+=4){if(!q[i+3])continue;const v=cl((q[i]*.3+q[i+1]*.55+q[i+2]*.15-28)/205,0,.999)*3,a=Math.floor(v),f=v-a;for(let j=0;j<3;j++)q[i+j]=mix(m[a][j],m[a+1][j],f)}x.putImageData(im,0,0);return s}
 const plinth=()=>{bx(-38,-9,76,10,3,'#6c6678');bx(-31,-40,62,32,3,lg(-31,0,31,0,'#b4aec0','#7a7488'));bx(-37,-47,74,9,3,'#c4bfce');bx(-17,-31,34,14,2,'#ffc531');for(const y of[-27,-22])ln(`M-11 ${y}H11`,'#8a5a14',2)};
-const STATUE_X=-250;function drawStatue(){const n=save.up.statue;if(!n)return;spr(bake('plinth',1,plinth,{R:60}),STATUE_X,1);spr(statueSpr(n),STATUE_X,-46);if(n>1&&!calm){const q=(time*.7)%1,s=Math.sin(q*3.14)*7,i=Math.floor(time*.7)%3,X=STATUE_X+[-16,14,2][i],Y=[-112,-84,-132][i];pa(`M${X} ${Y-s}L${X+s*.25} ${Y-s*.25}L${X+s} ${Y}L${X+s*.25} ${Y+s*.25}L${X} ${Y+s}L${X-s*.25} ${Y+s*.25}L${X-s} ${Y}L${X-s*.25} ${Y-s*.25}Z`,'#fffbe0')}}
+const STATUE_X=378;function drawStatue(){const n=save.up.statue;if(!n)return;spr(bake('plinth',1,plinth,{R:60}),STATUE_X,1);spr(statueSpr(n),STATUE_X,-46);drawHat(save.wear.hat,STATUE_X,-46-80);if(n>1&&!calm){const q=(time*.7)%1,s=Math.sin(q*3.14)*7,i=Math.floor(time*.7)%3,X=STATUE_X+[-16,14,2][i],Y=[-112,-84,-132][i];pa(`M${X} ${Y-s}L${X+s*.25} ${Y-s*.25}L${X+s} ${Y}L${X+s*.25} ${Y+s*.25}L${X} ${Y+s}L${X-s*.25} ${Y+s*.25}L${X-s} ${Y}L${X-s*.25} ${Y-s*.25}Z`,'#fffbe0')}}
 const statueSpot={k:'statue',x:STATUE_X,n:()=>'Statue',use(){say(['','You, in bronze. The nose is a bit big.','You, in silver. Someone polishes it at night.','You, in solid gold. Nobody asks what it cost.'][save.up.statue],false,4)}};
 
 // shop pictures, drawn in a 64 by 64 box

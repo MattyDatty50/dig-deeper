@@ -14,22 +14,25 @@ A side-view cave digging game that runs in the browser. Drill for ore, watch you
 | Fly | Hold up |
 | TNT | Space, or the button |
 | Grappling hook, once you own it | F and a direction, or the button |
+| Use the toy you carry | R, or the button |
 | Ring the bell | E, or the button |
+| Home, jobs, shop and scores, from anywhere on the surface | 1, 2, 3 and 4, or the buttons at the top |
 | Pause and see your stats | P or Esc, or the button |
 | Sound | M |
 
 ## What's in it
 
-- **The surface**, where you walk around between dives: shop, job board, wishing well, bell game, mole burrow, start-depth dial and trophy stand
+- **The surface**, between dives. Home, jobs, shop and scores sit around the trapdoor and open with one key from anywhere. The camp, your statue and the trophy case are on the left. The well, prize machine and bell game are on the right.
 - **Old Roots**, 0 to 160 m
 - **Crystal Caves**, 160 to 320 m. You need the Sapphire bit to get in.
 - **King Geode**, the boss under the caves. His armor turns drills away, so make him charge into a wall or crack it with TNT.
 - **The Furnace**, 360 to 520 m. Beat King Geode to open the way down. Lava flows into any tunnel you dig, burns you, and burns most monsters too.
 - **Queen Scoria**, the boss under the Furnace. She is too hot to drill, so burst a water pod over her when she comes up. That turns her to stone for a few seconds.
 - **The Hollow**, 560 to 740 m. Beat Queen Scoria to open the way down. It is a huge open cave of floating islands with weak gravity, so you fly instead of tunneling. Ride updrafts and rays, chase moths that steal your ore, and stay out of the cold mist at the bottom.
-- **Things to find**: every layer hides chests, a ruin with a relic, and a lost miner. Bring miners home and they move into the camp and help you. Relics go in the display case.
+- **Things to find**: every layer hides chests, a ruin with a relic, and a lost miner. Bring miners home and they move into the camp and help you. Relics go in the trophy case. On some dives there is also a **golden chicken** to chase.
 - **Big jobs**: six hard, one-time jobs on the board that pay well and unlock a look
-- **Looks**: 14 drill paints, headlamps and pets that can't be bought. Some need secret words, pieced together from clues in the game.
+- **Looks**: 46 hats, paints, lamps, pets, boot trails and lift bell sounds. You earn some by playing, some need secret words pieced together from clues, and the rest come out of the prize machine, which never gives the same one twice. It only takes gold from the game.
+- **Toys**: a rubber chicken, a whoopee cushion, a disco ball and a giant bubble. Carry one per dive.
 - **Daily dig**: the same map and gear for everyone, one scored try a day, and its own leaderboard
 - A shop with drills, air tanks, bags, six kinds of special gear, and a **rare gear** shelf for big savers: a grappling hook, a faster lift, a treasure radar, a strongbox, a phoenix feather and a statue of you
 
@@ -50,6 +53,7 @@ python3 build.py
 | `src/hollow.js` | The Hollow: islands, updrafts, rays, creatures, mist |
 | `src/finds.js` | Chests, ruins, relics, lost miners and the camp |
 | `src/rare.js` | Rare gear: the hook, radar, strongbox, feather, lift engine and statue |
+| `src/silly.js` | Hats, trails, bell sounds, the prize machine, toys and the golden chicken |
 | `src/looks.js` | Looks, clues, the notebook and big jobs |
 | `src/daily.js` | The daily dig |
 | `src/firebase.js` | Your Firebase config. `null` keeps everything online switched off |

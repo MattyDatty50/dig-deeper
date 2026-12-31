@@ -14,7 +14,7 @@ P
     --enable-logging=stderr --screenshot="$TMP/$1.png" "file://$TMP/$1.html" 2>&1 |
     grep CONSOLE | grep -v AudioContext | sed 's/.*CONSOLE[^"]*"//;s/", source.*//' > "$TMP/$1.txt"
 }
-for t in caves gear lift king furnace surface scoria net admin finds daily hollow rare; do check $t & done; wait
+for t in caves gear lift king furnace surface scoria net admin finds daily hollow rare silly; do check $t & done; wait
 cat "$TMP"/*.txt
-if grep -qE 'FAIL|Uncaught|missed [1-9]' "$TMP"/*.txt || [ "$(cat "$TMP"/*.txt | grep -cE 'PASS|missed 0')" -lt 392 ]; then echo "Something failed"; exit 1; fi
+if grep -qE 'FAIL|Uncaught|missed [1-9]' "$TMP"/*.txt || [ "$(cat "$TMP"/*.txt | grep -cE 'PASS|missed 0')" -lt 443 ]; then echo "Something failed"; exit 1; fi
 echo "All checks passed"
