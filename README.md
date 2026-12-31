@@ -14,6 +14,7 @@ A side-view cave digging game that runs in the browser. Drill for ore, watch you
 | Fly | Hold up |
 | TNT | Space, or the button |
 | Grappling hook, once you own it | F and a direction, or the button |
+| Your weapon's special move, once charged | G, or the button |
 | Use the toy you carry | R, or the button |
 | Ring the bell | E, or the button |
 | Home, jobs, shop and scores, from anywhere on the surface | 1, 2, 3 and 4, or the buttons at the top |
@@ -35,7 +36,7 @@ A side-view cave digging game that runs in the browser. Drill for ore, watch you
 - **Toys**: a rubber chicken, a whoopee cushion, a disco ball and a giant bubble. Carry one per dive.
 - **Daily dig**: the same map and gear for everyone, one scored try a day, and its own leaderboard
 - **Digging tools**: mole claws that climb walls, a hammer that smashes wide tunnels, a rock blaster and a laser cutter. Your drill level powers whichever one you use.
-- **Weapons**: a nail gun, boom barrel, boomerang pick or zap rod rides on your shoulder and fires on its own, faster while the lift is coming. Turrets and a shock fence guard the bell.
+- **Weapons**: a nail gun, boom barrel, boomerang pick or zap rod rides on your shoulder and fires on its own, faster while the lift is coming. Each has a **special move** that charges with time and with every monster you beat. Turrets and a shock fence guard the bell.
 - **Armor**: spikes, stone plate, feathers, a medic coat or a fire suit. Wear one at a time.
 - A shop with drills, air tanks and bags, plus **extras** such as a pet mole, rocket boots, a grappling hook, a faster lift, a treasure radar, a strongbox, a phoenix feather and a statue of you
 

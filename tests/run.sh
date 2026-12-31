@@ -16,5 +16,5 @@ P
 }
 for t in caves gear lift king furnace surface scoria net admin finds daily hollow rare silly arsenal; do check $t & done; wait
 cat "$TMP"/*.txt
-if grep -qE 'FAIL|Uncaught|missed [1-9]' "$TMP"/*.txt || [ "$(cat "$TMP"/*.txt | grep -cE 'PASS|missed 0')" -lt 483 ]; then echo "Something failed"; exit 1; fi
+if grep -qE 'FAIL|Uncaught|missed [1-9]' "$TMP"/*.txt || [ "$(cat "$TMP"/*.txt | grep -cE 'PASS|missed 0')" -lt 503 ]; then echo "Something failed"; exit 1; fi
 echo "All checks passed"
