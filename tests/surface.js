@@ -18,7 +18,7 @@ press('KeyP');ok('P resumes',!mode&&$('panel').hidden&&H.air===a0&&time===t0);pr
 $('quit').click();ok('giving up asks first',!over);$('quit').click();ok('giving up ends the dive',over&&/gave up/.test(card()));ok('results show the same stats as pause',heads()===ph);ok('button says Continue',$('go').textContent==='Continue');
 $('go').click();ok('Continue leads to the surface',hub&&!over&&!mode);
 // shop
-go('shop');press('KeyE');ok('E opens the shop',mode==='shop');press('Digit1');ok('number key buys',save.up.drill===1);press('KeyQ');ok('Q changes section',tab==='special');press('Digit1');press('Escape');ok('Esc closes the shop',!mode);ok('a new mole turns up right away',moles.length===1);tab='basic';
+go('shop');press('KeyE');ok('E opens the shop',mode==='shop');press('Digit1');ok('number key buys',save.up.drill===1);press('KeyQ');ok('Q changes section',tab==='dig');for(let i=0;i<3;i++)press('KeyQ');press('Digit1');press('Escape');ok('Esc closes the shop',!mode);ok('a new mole turns up right away',moles.length===1);tab='basic';
 // mole, well
 go('mole');press('KeyE');ok('petting the mole counts once',save.pet===1);
 go('well');let b=save.bank;press('KeyE');ok('a wish costs gold',save.bank===b-wishCost()&&!!save.boon);b=save.bank;press('KeyE');ok('one wish at a time',save.bank===b);

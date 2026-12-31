@@ -34,7 +34,10 @@ A side-view cave digging game that runs in the browser. Drill for ore, watch you
 - **Looks**: 46 hats, paints, lamps, pets, boot trails and lift bell sounds. You earn some by playing, some need secret words pieced together from clues, and the rest come out of the prize machine, which never gives the same one twice. It only takes gold from the game.
 - **Toys**: a rubber chicken, a whoopee cushion, a disco ball and a giant bubble. Carry one per dive.
 - **Daily dig**: the same map and gear for everyone, one scored try a day, and its own leaderboard
-- A shop with drills, air tanks, bags, six kinds of special gear, and a **rare gear** shelf for big savers: a grappling hook, a faster lift, a treasure radar, a strongbox, a phoenix feather and a statue of you
+- **Digging tools**: mole claws that climb walls, a hammer that smashes wide tunnels, a rock blaster and a laser cutter. Your drill level powers whichever one you use.
+- **Weapons**: a nail gun, boom barrel, boomerang pick or zap rod rides on your shoulder and fires on its own, faster while the lift is coming. Turrets and a shock fence guard the bell.
+- **Armor**: spikes, stone plate, feathers, a medic coat or a fire suit. Wear one at a time.
+- A shop with drills, air tanks and bags, plus **extras** such as a pet mole, rocket boots, a grappling hook, a faster lift, a treasure radar, a strongbox, a phoenix feather and a statue of you
 
 ## Change it
 
@@ -53,6 +56,7 @@ python3 build.py
 | `src/hollow.js` | The Hollow: islands, updrafts, rays, creatures, mist |
 | `src/finds.js` | Chests, ruins, relics, lost miners and the camp |
 | `src/rare.js` | Rare gear: the hook, radar, strongbox, feather, lift engine and statue |
+| `src/arsenal.js` | Digging tools, weapons and armor |
 | `src/silly.js` | Hats, trails, bell sounds, the prize machine, toys and the golden chicken |
 | `src/looks.js` | Looks, clues, the notebook and big jobs |
 | `src/daily.js` | The daily dig |
